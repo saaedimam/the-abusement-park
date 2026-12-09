@@ -11,7 +11,7 @@
 - [x] Design-token audit reports zero violations.
 - [x] Unit/API/DOM suite: 101 tests passed.
 - [x] Full local Playwright matrix: 52 passed, 24 intentionally skipped.
-- [ ] Final Linux screenshot and full CI result: verify on the pushed `main` commit.
+- [x] Final Linux screenshots and full CI passed on main commit e41ecea in run 48205984564.
 - [ ] Immutable Cloudflare preview and deployed smoke: verify after deployment.
 - [ ] Third-party football-mark rights: owner review before production deployment.
 
@@ -109,4 +109,4 @@ The local remediation refreshes Darwin snapshots after reviewing the rendered la
 - The primary checkout and all pre-existing worktrees remain unchanged.
 - `main` remains at `a292c37ae592616456e5a09f9a39e1b5f95d9041`.
 - Local validation is green: 90 unit/API tests, 39 browser tests (9 platform-conditional skips), 31 contrast pairs, zero audit vulnerabilities.
-- GitHub push, merge, and production deployment remain pending until Linux screenshot baselines and CI complete.
+- GitHub push, main integration, Linux screenshot baselines, CI, and CodeQL are complete. Immutable Cloudflare deployment verification remains pending.

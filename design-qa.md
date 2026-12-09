@@ -50,6 +50,6 @@ Commands were run through pnpm/Corepack on Node.js 22.
 
 ## Evidence limits
 
-- The focused browser suite does not replace a fresh full Linux screenshot-baseline run in GitHub Actions.
+- GitHub Actions CI run 48205984564 passed on main with both Linux browser shards; CodeQL run 48205984477 also passed.
 - A production deployment and immutable Cloudflare preview smoke test are outside this repository merge.
 - Automated axe checks and screenshots are regression evidence, not proof of complete WCAG conformance.

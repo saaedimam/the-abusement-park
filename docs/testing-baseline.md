@@ -2,7 +2,7 @@
 
 Crystal Matchday adds focused Playwright coverage for desktop and 390-pixel layouts. The suite checks AP/AFC artwork registration, Home and Archive view changes, Archive-to-Compare deep linking after asynchronous hydration, mobile shortcuts, reduced-motion fallback, progressive WebGL, league picks, and manager comparison.
 
-The integration run completed static validation, repository lint, the design-token audit, and 101 unit/API/DOM tests. The full local browser matrix completed with 52 passes and 24 intentional skips across 320px, 390px, tablet, and desktop. GitHub Actions remains the authority for fresh Linux screenshots and the final `main` result.
+The integration run completed static validation, repository lint, the design-token audit, and 101 unit/API/DOM tests. The full local browser matrix completed with 52 passes and 24 intentional skips across 320px, 390px, tablet, and desktop. GitHub Actions CI run 48205984564 passed both Linux browser shards and the full main validation; CodeQL run 48205984477 also passed.
 
 ## Testing Baseline
 
