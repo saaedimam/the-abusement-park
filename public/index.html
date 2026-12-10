@@ -6,7 +6,7 @@
   <title>The Abusement Park — Football Intelligence & Legacy</title>
   <meta name="description" content="The Abusement Park — Football Intelligence & Legacy. Live matchday standings and the permanent record of the FPL mini-league.">
   <meta property="og:title" content="The Abusement Park — Football Intelligence & Legacy">
-  <meta property="og:description" content="Live matchday standings and the permanent record of the league.">
+  <meta property="og:description" content="Live matchday standings and manager comparisons.">
   <meta property="og:type" content="website">
   <link rel="canonical" href="https://the-abusement-park-361.pages.dev/">
   <meta property="og:url" content="https://the-abusement-park-361.pages.dev/">
@@ -14,10 +14,9 @@
   <meta property="og:image:alt" content="The Abusement Park">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="The Abusement Park — Football Intelligence & Legacy">
-  <meta name="twitter:description" content="Live matchday standings and the permanent record of the league.">
+  <meta name="twitter:description" content="Live matchday standings and manager comparisons.">
   <meta name="twitter:image" content="https://the-abusement-park-361.pages.dev/images/the-abusement-park-social.png">
   <link rel="icon" href="/images/fpllogo.png" type="image/png">
-  <script src="/vendor/html2canvas.min.js" defer></script>
   <link rel="preload" href="/fonts/newsreader-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,10 +35,9 @@
         <span class="crystal-brand-copy"><h1 class="title">The Abusement Park</h1><small>Football · Intelligence · Legacy</small></span>
       </a>
       <nav class="mode-nav crystal-desktop-nav" aria-label="Primary navigation">
-        <button type="button" class="mode-tab" data-view="matchday" aria-pressed="true">Home</button>
+        <a class="mode-tab" href="?view=matchday" aria-current="page">Home</a>
         <a href="?view=matchday#live-widget-section">League</a>
         <a href="?view=matchday#live-compare">Compare</a>
-        <button type="button" class="mode-tab" data-view="archive" aria-pressed="false">Archive</button>
       </nav>
       <span class="crystal-header-est">EST. 2008</span>
     </header>
@@ -54,43 +52,17 @@
         <p class="crystal-intro">A private league for those who live the season. Every point, every decision, every rivalry.</p>
         <div class="crystal-actions">
           <a class="crystal-button crystal-button-primary" href="#live-widget-section">Explore the league <span aria-hidden="true">→</span></a>
-          <a class="crystal-button crystal-button-outline" href="?view=archive">Our legacy</a>
+          <a class="crystal-button crystal-button-outline" href="?view=matchday#live-compare">Compare managers</a>
         </div>
       </div>
-      <div class="crystal-stage" data-crystal-stage data-crystal-render="reference" aria-hidden="true">
-        <div class="crystal-artwork-mask"><div class="crystal-artwork-content">
-        <picture class="crystal-still">
-          <source media="(max-width: 767px)" type="image/webp" srcset="/assets/crystal-matchday/crystal-reference-mobile-780.webp 780w, /assets/crystal-matchday/crystal-reference-mobile-1080.webp 1080w" sizes="100vw">
-          <source type="image/webp" srcset="/assets/crystal-matchday/crystal-reference-desktop-1280.webp 1280w, /assets/crystal-matchday/crystal-reference-desktop-1920.webp 1920w" sizes="(max-width: 1240px) 100vw, 1240px">
-          <img src="/assets/crystal-matchday/crystal-reference-desktop-1920.webp" width="1920" height="1080"
-            alt="" decoding="async" fetchpriority="high">
-        </picture>
-        <img class="crystal-ball-emblem" src="/assets/crystal-matchday/league-lion-mark.png" alt="">
-        <div class="crystal-plinth-engraving"><span>AFC 2026/27</span></div>
-        </div></div>
-        <div class="crystal-floating-frame" aria-hidden="true">
-        <div class="crystal-chip crystal-chip-left" aria-hidden="true">
-          <img src="/assets/crystal-matchday/league-logo-transparent.png" alt="">
-          <small>2026/27 · FPL data</small>
-        </div>
-        <div class="crystal-chip crystal-chip-right" aria-hidden="true">
-          <span>MATCHDAY</span>
-          <strong data-crystal-gw>GW —</strong>
-          <small data-crystal-status>LEAGUE INTELLIGENCE</small>
-        </div>
-        <div class="crystal-floating-analytics crystal-floating-bars" aria-hidden="true">
-        <svg viewBox="0 0 72 66"><path d="M8 58V40h9v18M25 58V30h9v28M42 58V20h9v38M59 58V8h8v50" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 60h63" stroke="currentColor" stroke-width="1.4"/></svg>
-      </div>
-      <div class="crystal-floating-analytics crystal-floating-pitch" aria-hidden="true">
-        <svg viewBox="0 0 106 70"><rect x="4" y="4" width="98" height="62" rx="2"/><path d="M53 4v62"/><circle cx="53" cy="35" r="13"/><rect x="4" y="19" width="17" height="32"/><rect x="85" y="19" width="17" height="32"/></svg>
-      </div>
-        </div>
+      <div class="crystal-points" role="group" aria-label="Matchday points">
+        <span class="crystal-points-kicker" data-crystal-gw>Matchday</span>
+        <strong class="crystal-points-value" data-crystal-hero-points>—</strong>
+        <span class="crystal-points-caption">Leader points</span>
       </div>
       <nav class="crystal-feature-nav" aria-label="Explore the league">
         <a href="?view=matchday#live-widget-section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 4 3 5-7 5 7 4-3-2 10H5L3 9Zm4 13h10"/></svg><strong>League</strong><span>Real-time standings</span></a>
         <a href="?view=matchday#live-ownership"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V13h4v7m2 0V8h4v12m2 0V4h4v16M2 21h19"/></svg><strong>Insights</strong><span>Stats, form &amp; trends</span></a>
-        <a href="?view=archive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v7a5 5 0 0 1-10 0V3Zm0 2H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 3v4m-4 2h8"/></svg><strong>Archive</strong><span>Seasons of history</span></a>
-        <a href="?view=archive#chronicle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><strong>Chronicle</strong><span>League history</span></a>
       </nav>
       <div class="crystal-mobile-stats" aria-label="Current league overview" role="group">
         <div><strong data-crystal-mobile-managers>—</strong><span>Managers</span></div>
@@ -124,70 +96,6 @@
     </section>
     </main>
 
-    <main id="archive-view" class="mode-view" hidden>
-      <section class="archive-hero" aria-labelledby="archive-title">
-        <p class="archive-kicker">The permanent record</p>
-        <h2 class="archive-title" id="archive-title">Seasons. A Permanent Record.</h2>
-        <p class="archive-range" id="archive-range"></p>
-      </section>
-      <div class="stats-bar" id="stats-bar" aria-label="League statistics"></div>
-
-    <div class="filter-sticky-wrap" id="filter-sticky">
-      <div class="filter-bar" role="tablist" aria-label="Filter standings">
-        <button type="button" id="tab-all" class="filter-btn active" data-mode="all" role="tab" aria-controls="standings-panel" aria-selected="true">All Time</button>
-        <button type="button" id="tab-last5" class="filter-btn" data-mode="last5" role="tab" aria-controls="standings-panel" aria-selected="false">Last 5</button>
-        <button type="button" id="tab-last10" class="filter-btn" data-mode="last10" role="tab" aria-controls="standings-panel" aria-selected="false">Last 10</button>
-      </div>
-    </div>
-
-    <section class="podium-section" id="podium-section" aria-label="Top three managers">
-      <div class="section-header">
-        <h2 class="section-label">The Podium</h2>
-        <div class="section-line"></div>
-      </div>
-      <div id="brag-container" class="podium-capture">
-        <div class="podium" id="podium"></div>
-      </div>
-
-      <div class="share-actions">
-        <button type="button" class="action-btn" id="btn-share-podium">
-          📸 Share Podium to WhatsApp
-        </button>
-      </div>
-    </section>
-
-    <section class="history-section" id="chronicle" aria-labelledby="cabinet-title">
-      <div class="section-header">
-        <h2 class="section-label" id="cabinet-title">Roll of Honour</h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="history-grid" id="history"></div>
-    </section>
-
-    <section class="side-section awards-section awards-shame-section" aria-label="Fun awards">
-      <div class="section-header">
-        <h2 class="section-label">Wall of Shame</h2>
-        <div class="section-line"></div>
-      </div>
-      <div class="awards-grid" id="awards-shame"></div>
-    </section>
-
-    <div class="section-header cabinet-header">
-      <h2 class="section-label">The Champions</h2>
-      <div class="section-line"></div>
-    </div>
-
-    <div class="table-wrap" id="standings-panel" role="tabpanel" aria-labelledby="tab-all">
-      <div class="table-head">
-        <div class="th">#</div>
-        <div class="th">Manager</div>
-        <div class="th center">Titles</div>
-      </div>
-      <div id="standings"></div>
-    </div>
-
-    </main>
-
     <footer class="site-footer crystal-footer">
       <div class="crystal-footer-main">
         <div class="crystal-footer-brand">
@@ -199,7 +107,6 @@
           <a href="?view=matchday">Home</a>
           <a href="?view=matchday#live-widget-section">League</a>
           <a href="?view=matchday#live-compare">Compare</a>
-          <a href="?view=archive">Archive</a>
         </nav>
         <div class="crystal-footer-information">
           <h2>The League</h2>
@@ -218,21 +125,9 @@
   </div>
 
   <nav class="crystal-bottom-nav" aria-label="Mobile navigation">
-    <button type="button" data-view="matchday" aria-pressed="true">Matchday</button>
-    <button type="button" data-view="archive" aria-pressed="false">Archive</button>
+    <a href="?view=matchday" aria-current="page">Matchday</a>
+    <a href="?view=matchday#live-widget-section">League</a>
   </nav>
-
-  <div id="lightbox" class="modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
-    <button type="button" class="modal-close" id="lightbox-close" aria-label="Close">&times;</button>
-    <button type="button" class="modal-nav modal-prev" id="lightbox-prev" aria-label="Previous season">&lsaquo;</button>
-    <button type="button" class="modal-nav modal-next" id="lightbox-next" aria-label="Next season">&rsaquo;</button>
-    <div class="modal-content">
-      <p id="lightbox-title" class="sr-only">Season screenshot</p>
-      <img id="lightbox-img" src="" alt="">
-      <p id="lightbox-caption" class="modal-caption"></p>
-      <p id="lightbox-error" class="modal-error" hidden>Screenshot not available for this season yet.</p>
-    </div>
-  </div>
 
   <script type="module" src="/scripts/app.js"></script>
   <script defer src="/scripts/crystal-nav.js"></script>

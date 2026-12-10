@@ -37,7 +37,7 @@ html{scroll-padding-top:24px}
   letter-spacing:0;text-decoration:none;text-transform:none;white-space:nowrap;
 }
 .crystal-desktop-nav a:hover,.crystal-desktop-nav button:hover{color:var(--gallery-bronze)}
-.crystal-desktop-nav .mode-tab[aria-pressed=true]::after{
+.crystal-desktop-nav .mode-tab[aria-current="page"]::after{
   content:"";position:absolute;height:2px;bottom:4px;left:2px;right:2px;background:var(--gallery-accent);
 }
 .crystal-header-est{color:var(--gallery-bronze);font:650 12px/1 var(--font-ui);letter-spacing:.13em;white-space:nowrap}
@@ -203,7 +203,7 @@ html{scroll-padding-top:24px}
     font:600 12px/1.2 var(--font-ui);
     padding:4px 8px;
   }
-  .crystal-bottom-nav button[aria-pressed=true]{
+  .crystal-bottom-nav a[aria-current]{
     color:var(--gallery-ink);background:var(--crystal-luminous);
   }
   .crystal-bottom-nav svg{width:20px;height:20px;stroke-width:1.8;flex-shrink:0}

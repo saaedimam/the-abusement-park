@@ -1,6 +1,6 @@
 # The Abusement Park
 
-The Abusement Park is a private Fantasy Premier League community founded in 2008. This repository contains its live matchday dashboard, manager comparison tools, historical archive, and Crystal Matchday visual experience.
+The Abusement Park is a private Fantasy Premier League community founded in 2008. This repository contains its live matchday dashboard, manager comparison tools, and a text-first Crystal Matchday experience.
 
 [Open the live site](https://the-abusement-park-361.pages.dev/) · [Open the Crystal Matchday design](https://www.figma.com/design/FXLOUKZUsfga9i4S9kYaXQ/Crystal-Matchday-%E2%80%94-reference-fidelity?node-id=9-2)
 
@@ -10,7 +10,6 @@ The Abusement Park is a private Fantasy Premier League community founded in 2008
 - **Live league:** standings, rank movement, chips, captain and vice-captain, players still to play, transfer hits, ownership, and squad details.
 - **Manager comparison:** side-by-side squad and season decisions, with explicit partial-data states when a manager squad is unavailable.
 - **League insights:** mini-league captaincy and ownership drawn from loaded squads.
-- **Archive and chronicle:** champions, podiums, cumulative titles, droughts, awards, season records, and authentic screenshots where available.
 - **Responsive experience:** desktop navigation, compact mobile navigation, reduced-motion support, and layouts tested at 320, 390, 768, and 1440 pixels.
 
 ## Navigation and scroll behavior
@@ -20,10 +19,8 @@ The interface uses native document navigation.
 - Home returns to the Matchday view.
 - League moves to the live standings.
 - Compare moves to the manager comparison panel.
-- Archive switches to the historical view.
-- Chronicle opens the archive and moves to the league-history section.
 - Same-page links use smooth scrolling. Users who prefer reduced motion receive immediate scrolling and shortened transitions.
-- Deep links that switch views wait for the destination view before scrolling. This keeps Archive-to-Compare and similar links reliable after live data loads.
+- Matchday deep links wait for live data before scrolling. Old Archive links return to Matchday.
 - The header is intentionally not sticky. Dense standings get the full viewport once the hero has passed.
 
 The Figma prototype mirrors the main navigation. Its Refresh control is a visual design control; it does not fetch live squad data. The coded site uses the existing FPL data flow and page refresh behavior.
@@ -122,7 +119,7 @@ The browser calls FPL through the Pages Functions, not a public CORS proxy. Fres
 
 ## Updating league history
 
-Edit the reviewed archive and manager configuration in `public/scripts/data.js`.
+Edit the reviewed league records and manager configuration in `public/scripts/data.js`.
 
 | Field | Purpose |
 | --- | --- |
@@ -130,8 +127,6 @@ Edit the reviewed archive and manager configuration in `public/scripts/data.js`.
 | `seasons[]` | Season records: `{ year, winner, runnerUp?, img }`. |
 | `MANAGERS_EXTRA` | Managers who have never won and are not already season winners. |
 | `managers` | Built from winners and `MANAGERS_EXTRA`; optional avatars can be assigned here. |
-
-Save authentic archive screenshots under `public/images/` at the path declared by the season record. Missing files use the unavailable state described in [the archive image register](docs/missing-archive-images.md); do not add placeholder results.
 
 ## Documentation
 

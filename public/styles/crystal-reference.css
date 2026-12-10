@@ -122,7 +122,7 @@ body:not(.is-archive) .crystal-hero::before{
 .crystal-mobile-stats{display:none}
 .crystal-feature-nav{
   position:absolute;z-index:6;left:6%;right:6%;bottom:54px;
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
   background:var(--crystal-panel);border:1px solid var(--crystal-panel-edge);
   border-radius:15px;box-shadow:var(--crystal-chip-shadow);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
@@ -548,4 +548,35 @@ body:not(.is-archive) .container{
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
+}
+
+/* Text-only Matchday readout, in place of the decorative artwork. */
+.crystal-points{
+  position:relative;z-index:2;align-self:center;justify-self:center;
+  display:grid;justify-items:start;gap:6px;width:fit-content;max-width:100%;
+  margin:0;padding:16px 0 16px clamp(16px,3vw,36px);
+  border-inline-start:1px solid var(--cm-ref-champagne-edge);
+  color:var(--cm-ref-obsidian);
+}
+.crystal-points-kicker,.crystal-points-caption{
+  color:var(--gallery-muted);
+  font:650 12px/1.35 var(--font-crystal-ui);
+  letter-spacing:.12em;text-transform:uppercase;
+}
+.crystal-points-value{
+  display:block;font:500 clamp(58px,8.8vw,132px)/1 var(--font-crystal-editorial);
+  font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.06em;
+}
+@media(prefers-reduced-motion:no-preference){
+  .crystal-points-value[data-ready]{animation:crystal-points-reveal 420ms ease-out both}
+  @keyframes crystal-points-reveal{
+    from{opacity:.3;transform:translateY(.13em)}
+    to{opacity:1;transform:none}
+  }
+}
+@media(max-width:767px){
+  .crystal-points{
+    justify-self:auto;align-self:stretch;margin:14px 10px 20px;padding:8px 0 8px 13px;
+  }
+  .crystal-points-value{font-size:clamp(46px,13vw,66px)}
 }
