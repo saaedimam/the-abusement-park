@@ -8,6 +8,8 @@ npm run check
 npm run test:e2e
 ```
 
+The build bundles the Crystal scene, validates local assets, and runs the design-token audit. The audit covers maintained CSS/JavaScript and inline HTML, but excludes the generated `public/scripts/crystal-scene.bundle.js` artifact so third-party bundle internals are not mistaken for application-authored styles. `npm run check` runs lint, syntax validation, the full build gate, and Vitest coverage.
+
 The Crystal-specific browser files are:
 
 - `tests/e2e/crystal-artwork-registration.spec.js`

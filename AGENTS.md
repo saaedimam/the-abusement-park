@@ -64,8 +64,9 @@ npm run check
 npm run test:e2e
 ```
 
-- `npm run build` bundles the Crystal scene and performs static validation.
-- `npm run check` runs lint, syntax/static validation, the token audit, and Vitest coverage.
+- `npm run build` bundles the Crystal scene, validates static assets, and runs the design-token audit against maintained application sources.
+- `npm run check` runs lint, syntax validation, the full build gate, and Vitest coverage.
+- The token audit excludes the generated `public/scripts/crystal-scene.bundle.js` artifact; third-party bundled code is not treated as authored application source.
 - Browser regression uses local Wrangler, deterministic FPL fixtures, and Chromium at 320, 390, 768, and 1440 pixels.
 - Keep Linux and Darwin screenshots separate. Update snapshots only after reviewing the rendered change.
 - Reject serious or critical axe violations. Automated checks do not establish complete WCAG conformance.

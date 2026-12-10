@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 
 const root = process.cwd();
 const scanRoots = ['public/styles', 'public/scripts'];
+const generatedFiles = new Set(['public/scripts/crystal-scene.bundle.js']);
 const inlineHtml = 'public/index.html';
 const extensions = new Set(['.css', '.js']);
 const tokenFile = 'public/styles/app.css';
@@ -50,7 +51,10 @@ function walk(path) {
     const full = join(path, entry);
     const info = statSync(full);
     if (info.isDirectory()) walk(full);
-    else if (extensions.has(extname(full))) inspect(full);
+    else {
+      const rel = relative(root, full).replaceAll('\\', '/');
+      if (extensions.has(extname(full)) && !generatedFiles.has(rel)) inspect(full);
+    }
   }
 }
 

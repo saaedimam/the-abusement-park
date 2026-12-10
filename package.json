@@ -19,7 +19,7 @@
     "validate:syntax": "node scripts/validate-syntax.mjs",
     "validate:static": "node scripts/validate-static.mjs",
     "build": "npm run build:crystal && npm run validate:static && npm run audit:tokens",
-    "check": "npm run lint && npm run validate:syntax && npm run validate:static && npm run audit:tokens && npm run test:coverage",
+    "check": "npm run lint && npm run validate:syntax && npm run build && npm run test:coverage",
     "audit:tokens": "node scripts/audit-design-tokens.mjs",
     "build:crystal": "node scripts/build-crystal.mjs"
   },
