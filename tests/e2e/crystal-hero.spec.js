@@ -77,11 +77,19 @@ test('Primary navigation retains Archive and Home behavior', async ({ page }, in
   test.skip(![390, 1440].includes(width), 'Design acceptance targets 390px and 1440px.');
   await page.goto('/');
   const nav = width === 390 ? page.locator('.crystal-bottom-nav') : page.locator('.crystal-desktop-nav');
-  await nav.getByRole('button', { name: 'Archive' }).click();
+  const archive = nav.getByRole('button', { name: 'Archive' });
+  const home = nav.getByRole('button', { name: width === 390 ? 'Matchday' : 'Home' });
+  await archive.click();
+  await expect(archive).toBeFocused();
   await expect(page.locator('#archive-view')).toBeVisible();
   await expect(page.locator('#matchday-view')).toBeHidden();
-  await nav.getByRole('button', { name: width === 390 ? 'Matchday' : 'Home' }).click();
+  await home.click();
+  await expect(home).toBeFocused();
   await expect(page.locator('#matchday-view')).toBeVisible();
+  await page.goBack();
+  await expect(archive).toBeFocused();
+  await page.goForward();
+  await expect(home).toBeFocused();
   await expect(page.locator('.crystal-hero')).toBeVisible();
 });
 

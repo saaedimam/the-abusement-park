@@ -25,7 +25,8 @@ export default defineConfig({
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } } }
   ],
   webServer: {
-    command: `E2E_PORT=${port} node scripts/e2e-web-server.mjs`,
+    command: 'node scripts/e2e-web-server.mjs',
+    env: { E2E_PORT: String(port) },
     url: `http://127.0.0.1:${port}`,
     // Reuse is opt-in only; otherwise stale servers can make tests exercise another checkout.
     reuseExistingServer: process.env.E2E_REUSE_SERVER === 'true' && !process.env.CI,

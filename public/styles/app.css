@@ -1,9 +1,9 @@
 /* League Chronicle v4. Canonical primitives and semantic mappings live here. */
--face{font-family:Newsreader;src:url('/fonts/newsreader-variable.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
--face{font-family:Inter;src:url('/fonts/inter-variable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
--face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
--face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-500.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
--face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-600.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:Newsreader;src:url('/fonts/newsreader-variable.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:Inter;src:url('/fonts/inter-variable.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-400.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-500.woff2') format('woff2');font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('/fonts/ibm-plex-mono-600.woff2') format('woff2');font-style:normal;font-weight:600;font-display:swap}
 :root{
  color-scheme:dark;
  /* Primitive palette — token-definition layer only. */
@@ -123,7 +123,7 @@ button,input,select{font:inherit}button{cursor:pointer}a{color:inherit}img{max-w
 .live-table{border-top:1px solid var(--muted-rule-dark)}.live-table-head,.live-row{display:grid;grid-template-columns:64px minmax(180px,1.4fr) minmax(240px,1fr) minmax(120px,.7fr);gap:14px;align-items:center}
 .live-table-head{padding:10px 14px;color:var(--text-secondary-dark);font:600 12px/1.2 var(--font-data);letter-spacing:.08em;text-transform:uppercase}.live-score-head{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:right}
 .live-entry{border-top:1px solid var(--muted-rule-dark)}.live-row{min-height:76px;padding:12px 14px}.live-rank{display:flex;align-items:center;gap:8px;color:var(--text-primary-dark);font:600 17px/1 var(--font-data);font-variant-numeric:tabular-nums}
-.live-trend{display:inline-flex;align-items:center;gap:2px;font:600 12px/1 var(--font-data)}.live-trend svg,.live-squad-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
+.live-trend{display:inline-flex;align-items:center;gap:2px;font:600 12px/1 var(--font-data)}.live-trend svg,.live-squad-toggle svg,.live-projected-note svg,.live-player-name em svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6}
 .trend-up{color:var(--success-on-ink)}.trend-down{color:var(--danger-on-ink)}.trend-flat{color:var(--text-secondary-dark)}
 .live-identity{min-width:0}.live-manager-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.live-manager{color:var(--text-primary-dark);font:650 14px/1.3 var(--font-ui)}.live-team{color:var(--text-secondary-dark);font-size:12px}
 .live-flags,.live-team-line{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:5px}.live-chip,.live-role,.live-meta,.live-projected-chip{color:var(--text-secondary-dark);font:500 12px/1.3 var(--font-data)}
@@ -513,6 +513,7 @@ body:not(.is-archive) .live-section{
   min-height:44px;padding:8px 2px;background:transparent;border:0;border-radius:0;
   color:var(--gallery-bronze);font-weight:650;box-shadow:none;
 }
+.live-section .live-squad-toggle:focus-visible{outline:2px solid var(--focus-ring-light);outline-offset:3px}
 .live-section .live-squad-toggle svg{width:18px;height:18px;transition:transform .18s ease}
 .live-section .live-squad-toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
 .live-section .live-search input{

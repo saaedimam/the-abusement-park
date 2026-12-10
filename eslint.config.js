@@ -30,5 +30,22 @@ export default defineConfig([
       'no-unused-vars': ['error', { 'argsIgnorePattern': '^_', 'varsIgnorePattern': '^_' }]
     }
   },
-  { ignores: ['node_modules/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.wrangler/**'] }
+  {
+    files: ['public/scripts/**/*.js'],
+    languageOptions: {
+      globals: {
+        URLSearchParams: 'readonly',
+        IntersectionObserver: 'readonly',
+        MutationObserver: 'readonly',
+        getComputedStyle: 'readonly',
+        location: 'readonly',
+        requestAnimationFrame: 'readonly',
+      }
+    }
+  },
+  {
+    files: ['public/scripts/app.js'],
+    languageOptions: { globals: { html2canvas: 'readonly' } }
+  },
+  { ignores: ['public/scripts/crystal-scene.bundle.js', 'node_modules/**', 'coverage/**', 'playwright-report/**', 'test-results/**', '.wrangler/**'] }
 ]);

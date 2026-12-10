@@ -1,4 +1,4 @@
-import { CURRENT_LEAGUE_PLAYERS, FPL_PROFILE_BASE, MANAGERS_EXTRA, OLD_GUARDS, seasons } from './data.js';
+import { CURRENT_LEAGUE_PLAYERS, FPL_PROFILE_BASE, MANAGERS_EXTRA, seasons } from './data.js';
 
 export const currentPlayerByEntry = new Map(CURRENT_LEAGUE_PLAYERS.map(player => [player.entry, player]));
 
@@ -159,11 +159,6 @@ export function buildStats(mode) {
 
   const allTimeTally = {};
   seasons.forEach(s => { allTimeTally[s.winner] = (allTimeTally[s.winner] || 0) + 1; });
-  // Founding fathers — won in first 3 seasons (2008/09–2010/11)
-  const early3 = new Set(seasons.slice(0, 3).map(s => s.winner));
-  const foundingFathers = [...early3];
-
-  // Back-to-back champions
   // One & done (won exactly once, drought ≥ 5 seasons)
   const oneAndDone = Object.entries(allTimeTally)
     .filter(([n, w]) => w === 1 && seasonsSinceLastWin(n) >= 5)

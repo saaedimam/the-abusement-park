@@ -36,8 +36,8 @@ function revealHashDestination() {
       return;
     }
     if (target.hidden || target.closest('[hidden]') || !target.getClientRects().length) return;
-    // Let the router finish exposing the requested mode before scrolling.
-    requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    // Respect the page's smooth-scroll and reduced-motion styles.
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
     pendingDestination?.disconnect();
     clearTimeout(pendingTimeout);
     pendingDestination = null;
