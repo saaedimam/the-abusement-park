@@ -8,12 +8,13 @@ import { describe, expect, it } from 'vitest';
 const audit = fileURLToPath(new URL('../../scripts/audit-design-tokens.mjs', import.meta.url));
 const tokens = readFileSync(new URL('../../public/styles/app.css', import.meta.url), 'utf8');
 
-function runAudit({ css = '', js = '', html = '' }) {
+function runAudit({ css = '', js = '', bundle = '', html = '' }) {
   const cwd = mkdtempSync(join(tmpdir(), 'chronicle-token-audit-'));
   try {
     for (const dir of ['public/styles', 'public/scripts']) mkdirSync(join(cwd, dir), { recursive: true });
     writeFileSync(join(cwd, 'public/styles/app.css'), tokens + '\n' + css);
     writeFileSync(join(cwd, 'public/scripts/test.js'), js);
+    if (bundle) writeFileSync(join(cwd, 'public/scripts/crystal-scene.bundle.js'), bundle);
     writeFileSync(join(cwd, 'public/index.html'), html);
     try {
       return { status: 0, stdout: execFileSync(process.execPath, [audit], { cwd, encoding: 'utf8', stdio: 'pipe', timeout: 15000 }), stderr: '' };
@@ -34,6 +35,15 @@ describe('design token audit', () => {
     });
     expect(result.stderr).toBe('');
     expect(result.status).toBe(0);
+  });
+
+  it('excludes the generated Crystal bundle while still auditing authored scripts', () => {
+    const result = runAudit({
+      js: 'node.style.color = "var(--text-primary-dark)";',
+      bundle: 'node.style.color = "rebeccapurple";',
+    });
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe('');
   });
 
   it('handles quoted URL content in bounded time and still checks following colors', () => {

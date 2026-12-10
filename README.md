@@ -77,11 +77,13 @@ Run the non-browser quality gates:
 npm run check
 ```
 
-Build the Crystal scene and validate the static application:
+Build the Crystal scene, validate the static application, and run the design-token audit:
 
 ```sh
 npm run build
 ```
+
+The audit scans maintained CSS/JavaScript source and inline HTML. It excludes the generated `public/scripts/crystal-scene.bundle.js` bundle, which contains vendored Three.js internals.
 
 Run browser regression tests:
 
