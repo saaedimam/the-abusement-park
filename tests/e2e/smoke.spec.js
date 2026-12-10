@@ -91,46 +91,18 @@ test('homepage visual baseline matches', async ({ page }) => {
   });
 });
 
-test('homepage, historical filters, and deterministic live standings work', async ({ page }) => {
+test('Matchday stands alone with deterministic live standings', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'The Abusement Park' })).toBeVisible();
-  await expect(page.locator('#history .history-card')).toHaveCount(18);
   await expect(page.locator('#live-widget-content .live-row')).toHaveCount(2);
   await expect(page.locator('#live-widget-content')).toContainText('Alpha FC');
-
-  await page.getByRole('button', { name: 'Archive' }).click();
-  await expect(page.locator('body')).toHaveClass(/is-archive/);
-  await expect(page.locator('#archive-title')).toBeVisible();
-  await expect(page.locator('#matchday-view')).toBeHidden();
-  await page.getByRole('tab', { name: 'Last 5' }).click();
-  await expect(page.getByRole('tab', { name: 'Last 5' })).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('#stats-bar')).toContainText('5');
-
-  await page.getByRole('tab', { name: 'Last 10' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('tab', { name: 'Last 10' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#archive-view, #lightbox')).toHaveCount(0);
 });
 
-test('archive dialog opens, handles missing image, closes with Escape, and restores focus', async ({ page }) => {
-  await page.getByRole('button', { name: 'Archive' }).click();
-  const card = page.locator('#history .history-card').last();
-  await card.focus();
-  await page.keyboard.press('Enter');
-
-  const dialog = page.locator('#lightbox');
-  await expect(dialog).toBeVisible();
-  await expect(page.locator('#lightbox-error')).toBeVisible();
-  await expect(page.locator('#lightbox-close')).toBeFocused();
-
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(card).toBeFocused();
-});
-
-test('stats cards and the show-more control do not clip their text', async ({ page }) => {
+test('the show-more control does not clip its text', async ({ page }) => {
   await expect(page.locator('#live-widget-content .live-row')).toHaveCount(2);
   const clipped = await page.evaluate(() => {
     const nodes = [
-      ...document.querySelectorAll('.stat-val, .stat-detail, .stat-lbl, .old-guards-list, .live-toggle, .live-jump a')
+      ...document.querySelectorAll('.live-toggle, .live-jump a')
     ];
     return nodes
       .filter((node) => node.scrollWidth > node.clientWidth + 1)
@@ -198,19 +170,6 @@ test('automated accessibility baseline has no critical or serious violations', a
 
   // Automated checks are a regression gate, not a claim of full WCAG conformance.
   expect(severe).toEqual([]);
-});
-
-test('Archive visual baseline matches', async ({ page }) => {
-  await page.getByRole('button', { name: 'Archive' }).click();
-  await expect(page.locator('#archive-view')).toBeVisible();
-  await expect(page.locator('#archive-title')).toBeVisible();
-  await expect(page.locator('#podium .podium-card')).toHaveCount(3);
-  await expect(page.locator('#history .history-card')).toHaveCount(18);
-  await settleVisuals(page);
-  await expect(page).toHaveScreenshot('archive.png', {
-    fullPage: true,
-    animations: 'disabled'
-  });
 });
 
 const expectedTokens = {
@@ -315,25 +274,6 @@ test('legacy contrast tokens and Quiet Luxury rendered roles remain accessible',
     };
   }, expectedTokens);
 
-  await page.getByRole('button', { name: 'Archive' }).click();
-  await expect(page.locator('body')).toHaveClass(/is-archive/);
-  const archive = await page.evaluate(() => {
-    const surface = document.createElement('div');
-    surface.style.backgroundColor = 'var(--surface-archive)';
-    document.body.append(surface);
-    const background = window.getComputedStyle(surface).backgroundColor;
-    surface.remove();
-    return {
-      background,
-      bodyClass: document.body.classList.contains('is-archive'),
-      secondary: window.getComputedStyle(document.querySelector('#archive-range')).color,
-      brass: window.getComputedStyle(document.querySelector('.podium-medal')).color,
-      mastheadTitle: window.getComputedStyle(document.querySelector('.crystal-brand-copy .title')).color,
-      mastheadSubtitle: window.getComputedStyle(document.querySelector('.crystal-brand-copy small')).color,
-      mastheadPublication: window.getComputedStyle(document.querySelector('.crystal-header-est')).color
-    };
-  });
-
   const report = contrastPairs.map(([foregroundToken, backgroundToken, documented, minimum], index) => {
     const foreground = matchday.resolved[foregroundToken];
     const background = matchday.resolved[backgroundToken];
@@ -351,7 +291,7 @@ test('legacy contrast tokens and Quiet Luxury rendered roles remain accessible',
     };
   });
   await testInfo.attach('chronicle-v4-31-pair-contrast-review.json', {
-    body: JSON.stringify({ pairs: report, matchday, archive }, null, 2),
+    body: JSON.stringify({ pairs: report, matchday }, null, 2),
     contentType: 'application/json'
   });
 
@@ -361,13 +301,6 @@ test('legacy contrast tokens and Quiet Luxury rendered roles remain accessible',
   expect(matchday.matchdayBackground).toBe('rgb(246, 245, 241)');
   expect(matchday.negativeMovement).toBe('#9A3412');
   expect(matchday.positiveMovement).toBe('#236B4F');
-  expect(archive.background).toBe('rgb(243, 240, 232)');
-  expect(archive.bodyClass).toBe(true);
-  expect(archive.secondary).toBe('rgb(98, 102, 95)');
-  expect(archive.brass).toBe('rgb(115, 90, 40)');
-  expect(archive.mastheadTitle).toBe('rgb(23, 25, 23)');
-  expect(archive.mastheadSubtitle).toBe('rgb(128, 107, 69)');
-  expect(archive.mastheadPublication).toBe('rgb(128, 107, 69)');
   // Additional theme checks use the final light surface, not retired dark-role mappings.
   expect(contrastRatio('#171917', '#F6F5F1')).toBeGreaterThan(7);
   expect(contrastRatio('#806B45', '#F6F5F1')).toBeGreaterThan(4.5);

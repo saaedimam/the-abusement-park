@@ -21,6 +21,11 @@ window.addEventListener('crystal:standings', (event) => {
   put('[data-crystal-managers]', String(rows.length));
   put('[data-crystal-mobile-managers]', String(rows.length));
   put('[data-crystal-mobile-points]', leaderPoints);
+  const heroPoints = document.querySelector('[data-crystal-hero-points]');
+  if (heroPoints) {
+    heroPoints.textContent = leaderPoints;
+    heroPoints.toggleAttribute('data-ready', leaderPoints !== '—');
+  }
   put('[data-crystal-form-title]', 'LEAGUE LEADERS');
 
   for (const [index, selector] of [

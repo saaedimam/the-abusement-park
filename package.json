@@ -18,10 +18,9 @@
     "deploy": "wrangler pages deploy",
     "validate:syntax": "node scripts/validate-syntax.mjs",
     "validate:static": "node scripts/validate-static.mjs",
-    "build": "npm run build:crystal && npm run validate:static && npm run audit:tokens",
+    "build": "npm run validate:static && npm run audit:tokens",
     "check": "npm run lint && npm run validate:syntax && npm run build && npm run test:coverage",
-    "audit:tokens": "node scripts/audit-design-tokens.mjs",
-    "build:crystal": "node scripts/build-crystal.mjs"
+    "audit:tokens": "node scripts/audit-design-tokens.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
@@ -41,8 +40,5 @@
     "js-yaml": "5.5.0",
     "smol-toml": "1.9.1",
     "katex": "0.19.0"
-  },
-  "dependencies": {
-    "three": "0.187.0"
   }
 }

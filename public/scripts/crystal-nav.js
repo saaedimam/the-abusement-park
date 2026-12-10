@@ -4,12 +4,10 @@ if (year) year.textContent = String(new Date().getFullYear());
 const activeLinks = [...document.querySelectorAll('.crystal-bottom-nav [href], .crystal-desktop-nav [href]')];
 const refreshLinks = () => {
   const url = new URL(window.location.href);
-  const archive = url.searchParams.get('view') === 'archive';
   const hash = url.hash;
   for (const link of activeLinks) {
     const intendedHash = new URL(link.href).hash;
-    const active = !archive && hash === intendedHash && Boolean(hash);
-    if (active) link.setAttribute('aria-current', 'location');
+    if (hash === intendedHash) link.setAttribute('aria-current', hash ? 'location' : 'page');
     else link.removeAttribute('aria-current');
   }
 };
@@ -30,8 +28,7 @@ function revealHashDestination() {
   if (!target || !container) return;
   const originalHash = window.location.hash;
   const attempt = () => {
-    if (window.location.hash !== originalHash ||
-        new URLSearchParams(location.search).get('view') === 'archive') {
+    if (window.location.hash !== originalHash) {
       pendingDestination?.disconnect();
       return;
     }
@@ -53,11 +50,19 @@ function revealHashDestination() {
   // A router may expose the view in the same task as the fragment change.
   requestAnimationFrame(attempt);
 }
+const normalizeLegacyArchive = () => {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('view') !== 'archive') return;
+  url.searchParams.set('view', 'matchday');
+  if (!['#live-widget-section', '#live-ownership', '#live-compare'].includes(url.hash)) url.hash = '';
+  window.history.replaceState(window.history.state, '', url);
+};
 function refreshNavigation() {
+  normalizeLegacyArchive();
   refreshLinks();
   revealHashDestination();
 }
 window.addEventListener('popstate', refreshNavigation);
 window.addEventListener('hashchange', refreshNavigation);
 window.addEventListener('load', refreshNavigation);
-refreshLinks();
+refreshNavigation();

@@ -1,16 +1,17 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MISSING_ARCHIVE_IMAGES, seasons } from '../public/scripts/data.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const siteRoot = join(root, 'public');
 const html = readFileSync(join(siteRoot, 'index.html'), 'utf8');
 const stylesheet = readFileSync(join(siteRoot, 'styles/app.css'), 'utf8');
 const canonical = 'https://the-abusement-park-361.pages.dev';
-const required = ['<!DOCTYPE html>', '<title>', 'id="history"', 'id="standings"', 'id="live-widget-content"', 'role="dialog"'];
+const required = ['<!DOCTYPE html>', '<title>', 'id="crystal-hero-title"', 'id="live-widget-content"'];
 const failures = required.filter(needle => !html.includes(needle)).map(needle => `index.html missing ${needle}`);
-const absent = new Set(MISSING_ARCHIVE_IMAGES);
+for (const removed of ['id="archive-view"', 'id="lightbox"', 'data-crystal-stage']) {
+  if (html.includes(removed)) failures.push('Retired Matchday markup: ' + removed);
+}
 let checked = 0;
 
 function exactFile(pathname) {
@@ -24,7 +25,7 @@ function exactFile(pathname) {
   });
 }
 
-function checkAsset(target, source, { mayBeMissing = false, image = false } = {}) {
+function checkAsset(target, source, { image = false } = {}) {
   if (!target || target.startsWith('#') || /^(?:data:|blob:)/i.test(target)) return;
   const url = new URL(target, canonical);
   if (url.origin !== canonical) {
@@ -40,10 +41,7 @@ function checkAsset(target, source, { mayBeMissing = false, image = false } = {}
     failures.push(`${source}: expected an image in public/images or public/assets: ${target}`);
   }
   checked++;
-  const exists = exactFile(pathname);
-  if (mayBeMissing && absent.has(pathname)) {
-    if (exists) failures.push(`Available archive image is still marked missing: ${pathname}`);
-  } else if (!exists) failures.push(`${source}: missing or mis-cased local asset: ${target}`);
+  if (!exactFile(pathname)) failures.push(`${source}: missing or mis-cased local asset: ${target}`);
 }
 
 for (const tag of html.matchAll(/<(?:link|script|img|source|meta)\b[^>]*>/gi)) {
@@ -59,11 +57,6 @@ for (const tag of html.matchAll(/<(?:link|script|img|source|meta)\b[^>]*>/gi)) {
 for (const [, target] of stylesheet.matchAll(/\burl\(\s*["']?([^'"\s)]+)["']?\s*\)/gi)) {
   checkAsset(target, 'styles/app.css', { image: /\.(?:png|webp|svg|avif|gif|jpe?g)(?:[?#]|$)/i.test(target) });
 }
-for (const season of seasons) checkAsset(season.img, `Archive ${season.year}`, { mayBeMissing: true, image: true });
-for (const path of absent) {
-  if (!seasons.some(season => season.img === path)) failures.push(`Unreferenced missing archive image: ${basename(path)}`);
-}
-
 for (const file of ['_routes.json', 'wrangler.jsonc', 'functions/api/standings.js']) {
   if (!existsSync(join(root, file))) failures.push(`Missing required Cloudflare file: ${file}`);
 }
@@ -72,5 +65,5 @@ if (failures.length) {
   console.error(failures.join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`Static application validation passed: ${checked} local references, ${absent.size} known archive gaps.`);
+  console.log(`Static application validation passed: ${checked} local references.`);
 }
