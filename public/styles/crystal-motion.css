@@ -84,3 +84,10 @@ body.motion-v3 .crystal-header{flex-direction:row;align-items:center;justify-con
 body.motion-v3 .crystal-hero-copy{min-width:0;overflow-wrap:anywhere}
 body.motion-v3 .motion-player[data-bench]{border-style:dashed}
 body.motion-v3 .motion-chapter .section-header{min-width:0}
+
+/* V3 contrast regression: legacy light-surface roles on dark footer. */
+body.motion-v3 .crystal-footer{background:var(--motion-ink);color:var(--motion-paper);border-color:var(--motion-rule)}
+body.motion-v3 .crystal-footer p,body.motion-v3 .crystal-footer small{color:var(--motion-muted)}
+body.motion-v3 .crystal-footer h2,body.motion-v3 .crystal-footer .crystal-fpl-link,body.motion-v3 .crystal-footer-bottom a{color:var(--motion-gold)}
+body.motion-v3 .crystal-footer-links a,body.motion-v3 .crystal-footer-lockup strong{color:var(--motion-paper)}
+body.motion-v3 .live-section .live-chip{color:var(--brass-text)}
