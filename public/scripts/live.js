@@ -1,4 +1,4 @@
-import { LEAGUE_ID, OWNER_ENTRY } from './data.js';
+import { LEAGUE_ID } from './data.js';
 import { currentPlayerByEntry, escapeHtml, fplProfileUrl } from './domain.js';
 import { archiveIdentity, chipBadge, formatHitScore, leagueOwnership, rankMovement, rivalryRecord } from './league.js';
 
@@ -108,14 +108,13 @@ export function renderLiveRow(team, squadExpanded = false) {
       <span>${squadExpanded ? 'Hide players' : 'Player scores'}</span>
     </button>` : '';
 
-  const isOwner = Number(team.entry) === OWNER_ENTRY;
   return `
-    <div class="live-entry${isOwner ? ' live-entry-owner' : ''}" data-live-entry="${team.entry}"${isOwner ? ' data-owner-entry="true"' : ''}>
+    <div class="live-entry" data-live-entry="${team.entry}">
       <div class="live-row">
         <div class="live-rank"><span class="sr-only">Position </span>${team.rank}${trend}</div>
         <div class="live-identity">
           <div class="live-manager-line">
-            <div class="live-manager"><a class="live-profile-link" href="${fplProfileUrl(team.entry)}" target="_blank" rel="noopener noreferrer"${team.fplName ? ` title="FPL profile · ${escapeHtml(team.fplName)}"` : ''}>${escapeHtml(team.playerName)}</a>${isOwner ? '<span class="live-owner-badge">Your team</span>' : ''}</div>
+            <div class="live-manager"><a class="live-profile-link" href="${fplProfileUrl(team.entry)}" target="_blank" rel="noopener noreferrer"${team.fplName ? ` title="FPL profile · ${escapeHtml(team.fplName)}"` : ''}>${escapeHtml(team.playerName)}</a></div>
             <span class="live-team">${escapeHtml(team.teamName)}</span>
           </div>
           ${flagsMarkup(team)}
@@ -192,10 +191,6 @@ export function renderLiveRows(rows, expanded = false, expandedSquads = new Set(
     ? rows.filter(team => `${team.playerName} ${team.teamName}`.toLocaleLowerCase().includes(query))
     : rows;
   const visibleRows = expanded || query ? matches : matches.slice(0, 5);
-  if (!expanded && !query) {
-    const owner = rows.find(team => Number(team.entry) === OWNER_ENTRY);
-    if (owner && !visibleRows.includes(owner)) visibleRows.push(owner);
-  }
   const currentMonth = new Intl.DateTimeFormat('en', { month: 'long' }).format(new Date());
   return `
     <div class="live-search">

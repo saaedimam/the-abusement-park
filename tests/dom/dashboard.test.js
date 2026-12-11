@@ -45,31 +45,29 @@ describe('live standings DOM behavior', () => {
     expect(container.querySelector('[data-live-toggle]').getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('pins the configured owner outside the top five without changing rank order or duplicating rows', () => {
+  it('keeps seventh place in the full standings without pinning or adding a Your team badge', () => {
     const { app } = setupDom();
     const container = document.querySelector('#live-widget-content');
     const rows = Array.from({ length: 7 }, (_, index) => ({
-      rank: index + 1, lastRank: index + 1, teamName: `Club ${index + 1}`,
-      playerName: `Manager ${index + 1}`, entry: index === 6 ? app.OWNER_ENTRY : 300 + index,
+      rank: index + 1, lastRank: index + 1, teamName: "Club " + (index + 1),
+      playerName: "Manager " + (index + 1), entry: index === 6 ? app.OWNER_ENTRY : 300 + index,
       month: 10, gameweek: 5, season: 100
     }));
+    const ranks = () => [...container.querySelectorAll('.live-rank')]
+      .map(node => Number(node.textContent.match(/\d+/)?.[0]));
 
     app.renderLiveStandings(container, rows);
-    expect(container.querySelectorAll('.live-row')).toHaveLength(6);
-    expect([...container.querySelectorAll('.live-rank')].map(node => Number(node.textContent.match(/\d+/)?.[0])))
-      .toEqual([1, 2, 3, 4, 5, 7]);
-    expect(container.querySelectorAll('[data-owner-entry="true"]')).toHaveLength(1);
-    expect(container.querySelector('.live-entry-owner').textContent).toContain('Your team');
+    expect(ranks()).toEqual([1, 2, 3, 4, 5]);
     expect(container.querySelector('[data-live-toggle]').textContent).toContain('Show all (7)');
 
     container.querySelector('[data-live-toggle]').click();
-    expect(container.querySelectorAll('.live-row')).toHaveLength(7);
-    expect(container.querySelectorAll('[data-owner-entry="true"]')).toHaveLength(1);
-    expect(container.querySelector('[data-live-toggle]').textContent).toContain('Show top 5');
+    expect(ranks()).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(container.querySelectorAll('[data-live-entry="' + app.OWNER_ENTRY + '"]')).toHaveLength(1);
+    expect(container.querySelector('[data-live-entry="' + app.OWNER_ENTRY + '"] .live-team').textContent).toBe('Club 7');
+    expect(container.querySelector('.live-owner-badge, .live-entry-owner, [data-owner-entry]')).toBeNull();
 
     container.querySelector('[data-live-toggle]').click();
-    expect(container.querySelectorAll('.live-row')).toHaveLength(6);
-    expect(container.querySelectorAll('[data-owner-entry="true"]')).toHaveLength(1);
+    expect(ranks()).toEqual([1, 2, 3, 4, 5]);
   });
 
   it('searches the complete loaded manager set, including rows outside the top five', () => {
