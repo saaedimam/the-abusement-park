@@ -156,7 +156,7 @@ function renderPlayer(player, benchBoostActive = false) {
     </div>`;
 }
 
-function renderSquad(team) {
+export function renderSquad(team, squadId = `live-squad-${team.entry}`) {
   const benchBoost = team.active_chip === 'bboost' || team.chip === 'bboost';
   const starters = team.squad.filter(player => {
     if (player.projectedOut) return false;
@@ -175,7 +175,7 @@ function renderSquad(team) {
     benchBoost && player.slot >= 12 && player.slot <= 15 && !player.projectedOut
   );
   return `
-    <div class="live-squad" id="live-squad-${team.entry}" aria-label="${escapeHtml(team.playerName)} player scores">
+    <div class="live-squad" id="${escapeHtml(squadId)}" aria-label="${escapeHtml(team.playerName)} player scores">
       ${hasProjectedSubs ? '<p class="live-projected-note"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h8l-2-2m4 8H5l2 2"/></svg><strong>Projected</strong> changes use current fixture and appearance data; official FPL processing may differ.</p>' : ''}
       <div class="live-squad-pitch">
         ${lines.map(line => `<div class="live-squad-line">${line.map(renderSquadPlayer).join('')}</div>`).join('')}
@@ -567,7 +567,7 @@ export async function loadLiveStandings() {
     const liveView = renderLiveStandings(container, rows, false, new Set(), '', standingsStatus(data.meta));
     showLivePanels(rows);
     if (typeof window.CustomEvent === 'function') window.dispatchEvent(new window.CustomEvent('crystal:standings', {
-      detail: { currentEvent, rows, freshness: data.meta?.freshness }
+      detail: { currentEvent, rows, freshness: data.meta?.freshness, stale: data.meta?.stale, degraded: data.meta?.degraded }
     }));
     const stale = data.meta?.stale === true || data.meta?.freshness === 'stale';
     const heading = document.querySelector('#live-widget-section .section-label');
@@ -585,13 +585,14 @@ export async function loadLiveStandings() {
       liveView.update(rows, standingsStatus(data.meta, metricsList.some(result => result.unavailable)));
       showLivePanels(rows);
       if (typeof window.CustomEvent === 'function') window.dispatchEvent(new window.CustomEvent('crystal:standings', {
-        detail: { currentEvent, rows, freshness: data.meta?.freshness }
+        detail: { currentEvent, rows, freshness: data.meta?.freshness, stale: data.meta?.stale, degraded: data.meta?.degraded }
       }));
     }
   } catch (error) {
     console.error("Error fetching live FPL data:", error);
     renderNextDeadline(null);
     hideLivePanels();
+    if (typeof window.CustomEvent === 'function') window.dispatchEvent(new window.CustomEvent('crystal:standings', { detail: { rows: [], unavailable: true } }));
     container.innerHTML = '<div class="empty-note" role="status">Live standings are temporarily unavailable. Please try again shortly. <button type="button" class="live-retry" data-live-retry>Retry</button></div>';
     container.querySelector('[data-live-retry]')?.addEventListener('click', () => loadLiveStandings());
   }

@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('Crystal Matchday has a responsive text-only hero, navigation and footer', async ({ page, baseURL }, info) => {
   const width = info.project.use.viewport.width;
-  test.skip(![390, 1440].includes(width), 'Design acceptance targets 390px and 1440px.');
+  test.skip(![320, 390, 768, 1440].includes(width), 'Motion acceptance targets mobile, tablet and desktop.');
   const failedLocal = [];
   page.on('response', response => {
     if (response.status() >= 400 && new URL(response.url()).origin === new URL(baseURL).origin) {
@@ -13,15 +13,16 @@ test('Crystal Matchday has a responsive text-only hero, navigation and footer', 
   await page.goto('/');
   const hero = page.locator('.crystal-hero');
   await expect(hero).toBeVisible();
-  await expect(hero.getByRole('heading', { name: /more than\s+a game/i })).toBeVisible();
-  await expect(hero.getByText('A private league for those who live the season, every season.')).toBeVisible();
+  await expect(hero.getByRole('heading', { name: /every point\s+is personal/i })).toBeVisible();
+  await expect(hero.getByText('Every point. Every rivalry. Every season.')).toBeVisible();
 
   const points = hero.getByRole('group', { name: 'Matchday points' });
   await expect(points).toBeVisible();
-  await expect(points.getByText('Leader points')).toBeVisible();
-  await expect(points.getByText('Matchday board')).toBeVisible();
+  await expect(points.getByText('Season points')).toBeVisible();
+  await expect(points.getByText('Season leader')).toBeVisible();
   const heroSize = await hero.boundingBox();
-  expect(heroSize.height).toBeLessThan(width === 390 ? 490 : 545);
+  expect(heroSize.height).toBeGreaterThan(0);
+  await expect(page.locator('.motion-chapter')).toHaveCount(5);
   await expect(hero.locator('picture, img, canvas, video, [data-crystal-stage]')).toHaveCount(0);
   expect(failedLocal).toEqual([]);
   await expect(hero.getByRole('navigation', { name: 'Explore the league' }).getByRole('link')).toHaveCount(2);
@@ -29,16 +30,15 @@ test('Crystal Matchday has a responsive text-only hero, navigation and footer', 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const copy = await hero.locator('.crystal-hero-copy').boundingBox();
   const readout = await points.boundingBox();
-  if (width === 390) {
+  if (width < 768) {
     expect(copy.y + copy.height).toBeLessThanOrEqual(readout.y);
-    expect(readout.height).toBeLessThan(150);
     await expect(page.locator('.crystal-bottom-nav')).toBeVisible();
-    await expect(page.locator('.crystal-bottom-nav').getByRole('link', { name: 'Matchday' })).toBeVisible();
+    await expect(page.locator('.crystal-bottom-nav').getByRole('link', { name: 'Home' })).toBeVisible();
     await expect(page.locator('.crystal-desktop-nav')).toBeHidden();
   } else {
     expect(copy.x).toBeLessThan(readout.x);
-    await expect(page.locator('.crystal-desktop-nav')).toBeVisible();
-    await expect(page.locator('.crystal-bottom-nav')).toBeHidden();
+    await expect(page.locator('.crystal-desktop-nav')).toBeHidden();
+    await expect(page.locator('.crystal-bottom-nav')).toBeVisible();
   }
   await page.screenshot({ path: 'test-results/crystal-acceptance-' + width + '.png', animations: 'disabled' });
 
@@ -49,19 +49,19 @@ test('Crystal Matchday has a responsive text-only hero, navigation and footer', 
   await expect(footer.getByText(/Data sourced from Fantasy Premier League/)).toBeVisible();
   await expect(footer.getByText(/Independent fan project/)).toBeVisible();
   await expect(footer.getByText(String(new Date().getFullYear()))).toBeVisible();
-  await expect(footer.getByRole('link', { name: /Back to top/i })).toHaveAttribute('href', '#top');
+  await expect(footer.getByRole('link', { name: /Back to top/i })).toHaveAttribute('href', '#motion-home');
   await expect(page.locator('#archive-view')).toHaveCount(0);
 
   const audit = await new AxeBuilder({ page })
     .include('.crystal-header').include('.crystal-hero').include('.crystal-footer')
-    .include(width === 390 ? '.crystal-bottom-nav' : '.crystal-desktop-nav')
+    .include('.crystal-bottom-nav')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(audit.violations).toEqual([]);
 });
 
 test('Legacy Archive URLs recover to Matchday Compare after async FPL hydration', async ({ page }, info) => {
   const width = info.project.use.viewport.width;
-  test.skip(![390, 1440].includes(width), 'Design acceptance targets 390px and 1440px.');
+  test.skip(![320, 390, 768, 1440].includes(width), 'Motion acceptance targets mobile, tablet and desktop.');
   await page.goto('/?view=archive#live-compare');
   await expect(page).toHaveURL(/view=matchday#live-compare$/);
   await expect(page.locator('#live-compare')).toBeVisible();

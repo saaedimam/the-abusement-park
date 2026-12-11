@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#191820">
   <title>The Abusement Park — Football Intelligence & Legacy</title>
   <meta name="description" content="The Abusement Park — Football Intelligence & Legacy. Live matchday standings and the permanent record of the FPL mini-league.">
   <meta property="og:title" content="The Abusement Park — Football Intelligence & Legacy">
@@ -25,9 +26,10 @@
   <link rel="stylesheet" href="/styles/app.css">
   <link rel="stylesheet" href="/styles/crystal.css">
   <link rel="stylesheet" href="/styles/crystal-reference.css">
+  <link rel="stylesheet" href="/styles/crystal-motion.css">
   <script type="application/ld+json" id="json-ld"></script>
 </head>
-<body>
+<body class="motion-v3">
   <div class="container">
     <header class="masthead crystal-header" id="top">
       <a class="crystal-wordmark" href="?view=matchday">
@@ -40,15 +42,17 @@
         <a href="?view=matchday#live-compare">Compare</a>
       </nav>
       <span class="crystal-header-est">EST. 2008</span>
+      <div class="motion-progress" aria-hidden="true"></div>
     </header>
 
     <main id="matchday-view" class="mode-view">
-    <section class="crystal-hero" aria-labelledby="crystal-hero-title">
+    <section id="motion-home" class="crystal-hero motion-chapter" aria-labelledby="crystal-hero-title">
+      <span class="motion-chapter-no" aria-hidden="true">01 / 05</span>
       <div class="crystal-hero-copy">
         <p class="crystal-season">Fantasy Football <span aria-hidden="true">—</span> Season 2026/27</p>
         <p class="crystal-eyebrow">A private football league <span aria-hidden="true">·</span> Est. 2008</p>
-        <h2 id="crystal-hero-title">More than<br>a game.</h2>
-        <p class="crystal-tagline">A private league for those who live the season, every season.</p>
+        <h2 id="crystal-hero-title">Every point<br><em>is personal.</em></h2>
+        <p class="crystal-tagline">Every point. Every rivalry. Every season.</p>
         <p class="crystal-intro">A private league for those who live the season. Every point, every decision, every rivalry.</p>
         <div class="crystal-actions">
           <a class="crystal-button crystal-button-primary" href="#live-widget-section">Explore the league <span aria-hidden="true">→</span></a>
@@ -57,14 +61,15 @@
       </div>
       <div class="crystal-points" role="group" aria-label="Matchday points">
         <div class="crystal-points-heading">
-          <span>Matchday board</span>
+          <span>Season leader</span>
           <span class="crystal-points-kicker" data-crystal-gw>GW —</span>
         </div>
         <div class="crystal-points-total">
           <strong class="crystal-points-value" data-crystal-hero-points>—</strong>
-          <span class="crystal-points-caption">Leader points</span>
+          <span class="crystal-points-caption">Season points</span>
         </div>
-        <span class="crystal-points-status" data-crystal-status>League standings</span>
+        <span class="motion-leader" data-motion-leader>Awaiting standings</span>
+        <span class="crystal-points-status" data-crystal-status>Loading standings</span>
       </div>
       <nav class="crystal-feature-nav" aria-label="Explore the league">
         <a href="?view=matchday#live-widget-section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 4 3 5-7 5 7 4-3-2 10H5L3 9Zm4 13h10"/></svg><strong>League</strong><span>Real-time standings</span></a>
@@ -80,13 +85,11 @@
         <a href="#live-widget-section">Scroll to Matchday <span aria-hidden="true">⌄</span></a>
       </div>
     </section>
-    <section class="crystal-preview-panels" aria-label="League intelligence">
-      <a class="crystal-preview-panel" href="#live-ownership"><h3>League picks</h3><p>Real mini-league selections and ownership insights.</p></a>
-      <a class="crystal-preview-panel" href="#live-compare"><h3>Compare managers</h3><p>Compare squads, form and season decisions.</p></a>
-    </section>
-    <section class="live-section" id="live-widget-section" aria-label="Current Season Live Standings">
+    <section class="live-section motion-chapter" id="live-widget-section" aria-label="Current Season Live Standings">
+      <span class="motion-chapter-no" aria-hidden="true">02 / 05</span>
+      <div class="motion-heading"><p class="motion-kicker">The table</p><h2>Margins <em>matter.</em></h2></div>
       <div class="section-header">
-        <h2 class="section-label">THE MATCHDAY</h2>
+        <h3 class="section-label">THE MATCHDAY</h3>
         <div class="section-line"></div>
         <p class="live-deadline" id="live-deadline" hidden></p>
         <nav class="live-jump" id="live-jump" aria-label="Live league tools" hidden>
@@ -97,8 +100,30 @@
       <div id="live-widget-content">
         <div class="empty-note">Fetching live data from FPL HQ...</div>
       </div>
-      <div id="live-ownership" hidden></div>
+    </section>
+    <section class="live-section motion-chapter motion-dark" id="motion-players" aria-labelledby="motion-players-title">
+      <span class="motion-chapter-no" aria-hidden="true">03 / 05</span>
+      <div class="motion-heading"><p class="motion-kicker">The XI / Tactical room</p><h2 id="motion-players-title">Points in <em>motion.</em></h2><p>Swipe players. Read the contribution.</p></div>
+      <div class="motion-deck-tools">
+        <label for="motion-manager">Manager <select id="motion-manager" disabled></select></label>
+        <div><button type="button" id="motion-prev" aria-label="Previous player" disabled>‹</button><button type="button" id="motion-next" aria-label="Next player" disabled>›</button></div>
+      </div>
+      <p id="motion-player-status" role="status">Waiting for squad data.</p>
+      <div id="motion-deck" role="region" tabindex="0" aria-label="Player score cards"></div>
+      <button type="button" id="motion-pitch-toggle" aria-expanded="false" aria-controls="motion-pitch" disabled>Show tactical pitch</button>
+      <div id="motion-pitch" hidden></div>
+    </section>
+    <section class="live-section motion-chapter" id="motion-rivalry" aria-labelledby="motion-rivalry-title">
+      <span class="motion-chapter-no" aria-hidden="true">04 / 05</span>
+      <div class="motion-heading"><p class="motion-kicker">Head to head</p><h2 id="motion-rivalry-title">One week. <em>Everything changes.</em></h2></div>
+      <p class="motion-panel-status" id="motion-compare-status">Waiting for league data.</p>
       <div id="live-compare" hidden></div>
+    </section>
+    <section class="live-section motion-chapter motion-insights" id="motion-insights" aria-labelledby="motion-insights-title">
+      <span class="motion-chapter-no" aria-hidden="true">05 / 05</span>
+      <div class="motion-heading"><p class="motion-kicker">League intelligence</p><h2 id="motion-insights-title">The numbers <em>behind the noise.</em></h2></div>
+      <p class="motion-panel-status" id="motion-insights-status">Waiting for league data.</p>
+      <div id="live-ownership" hidden></div>
     </section>
     </main>
 
@@ -125,16 +150,20 @@
       <div class="crystal-footer-bottom">
         <small>© <span id="footer-year">2026</span> The Abusement Park · All rights reserved.</small>
         <small>Independent fan project. Not affiliated with the Premier League.</small>
-        <a href="#top">Back to top ↑</a>
+        <a href="#motion-home">Back to top ↑</a>
       </div>
     </footer>
   </div>
 
   <nav class="crystal-bottom-nav" aria-label="Mobile navigation">
-    <a href="?view=matchday" aria-current="page">Matchday</a>
-    <a href="?view=matchday#live-widget-section">League</a>
+    <a href="#motion-home" aria-current="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></svg>Home</a>
+    <a href="#live-widget-section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v5a7 7 0 0 1-14 0zM5 6H2v3a4 4 0 0 0 4 4m13-7h3v3a4 4 0 0 1-4 4M12 16v5m-5 0h10"/></svg>League</a>
+    <a href="#motion-players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3-4 3z"/></svg>Players</a>
+    <a href="#motion-rivalry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></svg>Compare</a>
+    <a href="#motion-insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 17v-5h3v5m3 0V7h3v10m3 0V3h3v14"/></svg>Insights</a>
   </nav>
 
+  <script type="module" src="/scripts/crystal-motion.js"></script>
   <script type="module" src="/scripts/app.js"></script>
   <script defer src="/scripts/crystal-nav.js"></script>
   <script defer src="/scripts/crystal-reference.js"></script>
