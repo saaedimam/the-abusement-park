@@ -1,7 +1,7 @@
 /* Crystal Motion V3: production presentation only. The canonical token layer remains app.css. */
 html:has(.motion-v3){scroll-snap-type:y proximity;scroll-padding-top:64px;scroll-padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 body.motion-v3{background:var(--motion-ink);color:var(--motion-paper);padding-bottom:calc(76px + env(safe-area-inset-bottom));color-scheme:light}
-body.motion-v3 .container{max-width:none;padding:64px 0 0;margin:0}
+body.motion-v3 .container{width:100%;max-width:none;padding:64px 0 0;margin:0}
 body.motion-v3 .crystal-header{position:fixed;inset:0 0 auto;min-height:64px;height:64px;margin:0;padding:0 max(4vw,14px);border:0;border-bottom:1px solid var(--motion-rule);border-radius:0;background:var(--motion-ink-glass);color:var(--motion-paper);box-shadow:none}
 body.motion-v3 .crystal-header .title,body.motion-v3 .crystal-header-est{color:var(--motion-paper)}
 body.motion-v3 .crystal-header .heritage-crest{background:transparent;color:var(--motion-gold);border:0;clip-path:none;box-shadow:none}
@@ -72,3 +72,15 @@ body.motion-v3 .crystal-footer{margin:0;padding:28px max(5vw,18px);border-radius
 @media(min-width:800px){body.motion-v3 .crystal-bottom-nav{padding-inline:max(12%,60px)}body.motion-v3 .crystal-bottom-nav a{flex-direction:row;font-size:14px}}
 @media(max-width:767px){body.motion-v3 .crystal-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "scoreboard" "shortcuts";gap:16px}body.motion-v3 .crystal-hero .crystal-hero-copy h2{font-size:clamp(47px,12vw,70px)}body.motion-v3 .crystal-points-value{font-size:clamp(52px,14vw,80px)}body.motion-v3 .motion-chapter{padding:42px 16px 28px}#motion-deck{grid-auto-columns:minmax(150px,65%)}}
 @media(prefers-reduced-motion:reduce){html:has(.motion-v3){scroll-snap-type:none;scroll-behavior:auto}.motion-reveal{animation:none}}
+
+body.motion-v3 .live-section.motion-chapter{display:flex;flex-direction:column;justify-content:center;gap:0}
+body.motion-v3 .live-section.motion-chapter>*{min-width:0}
+body.motion-v3 .motion-insights #live-ownership{background:var(--motion-paper);color:var(--motion-ink);border-radius:10px;padding:clamp(12px,2vw,24px)}
+#motion-pitch .live-player-name b,#motion-pitch .live-player-name em{color:var(--motion-gold)}
+#motion-pitch .live-squad-pitch{position:relative;border:1px solid var(--motion-rule);border-radius:8px;padding:16px 8px;background:linear-gradient(var(--motion-rule),var(--motion-rule)) center/100% 1px no-repeat}
+#motion-pitch .live-player-sub-in{border-color:var(--success-on-ink)}
+#motion-pitch .live-player-sub-out{border-color:var(--danger-on-ink)}
+body.motion-v3 .crystal-header{flex-direction:row;align-items:center;justify-content:space-between}
+body.motion-v3 .crystal-hero-copy{min-width:0;overflow-wrap:anywhere}
+body.motion-v3 .motion-player[data-bench]{border-style:dashed}
+body.motion-v3 .motion-chapter .section-header{min-width:0}
