@@ -30,6 +30,7 @@ function card(player, team) {
   const role = player.projectedOut ? 'Projected OUT' : player.projectedIn ? 'Projected IN' : player.captain ? 'Captain' : player.viceCaptain ? 'Vice captain' : player.slot > 11 ? (boost ? 'Bench boost' : 'Bench') : 'Starter';
   const el = node('article', 'motion-player');
   if (player.captain) el.setAttribute('data-captain', '');
+  if (role === 'Bench' || role === 'Projected OUT') el.setAttribute('data-bench', '');
   const art = node('div', 'motion-player-art');
   art.append(node('span', 'motion-player-role', position + ' · ' + role), shirt());
   const body = node('div', 'motion-player-body');
