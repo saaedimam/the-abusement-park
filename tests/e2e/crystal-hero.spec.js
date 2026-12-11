@@ -19,6 +19,9 @@ test('Crystal Matchday has a responsive text-only hero, navigation and footer', 
   const points = hero.getByRole('group', { name: 'Matchday points' });
   await expect(points).toBeVisible();
   await expect(points.getByText('Leader points')).toBeVisible();
+  await expect(points.getByText('Matchday board')).toBeVisible();
+  const heroSize = await hero.boundingBox();
+  expect(heroSize.height).toBeLessThan(width === 390 ? 490 : 545);
   await expect(hero.locator('picture, img, canvas, video, [data-crystal-stage]')).toHaveCount(0);
   expect(failedLocal).toEqual([]);
   await expect(hero.getByRole('navigation', { name: 'Explore the league' }).getByRole('link')).toHaveCount(2);
