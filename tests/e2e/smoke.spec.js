@@ -298,11 +298,35 @@ test('legacy contrast tokens and Quiet Luxury rendered roles remain accessible',
   expect(report).toHaveLength(31);
   expect(report.filter((pair) => !pair.pass)).toEqual([]);
   expect(matchday.resolved).toMatchObject(expectedTokens);
-  expect(matchday.matchdayBackground).toBe('rgb(246, 245, 241)');
+  expect(matchday.matchdayBackground).toBe('rgb(25, 24, 32)');
   expect(matchday.negativeMovement).toBe('#9A3412');
   expect(matchday.positiveMovement).toBe('#236B4F');
   // Additional theme checks use the final light surface, not retired dark-role mappings.
   expect(contrastRatio('#171917', '#F6F5F1')).toBeGreaterThan(7);
   expect(contrastRatio('#806B45', '#F6F5F1')).toBeGreaterThan(4.5);
   expect(contrastRatio('#4B217B', '#F6F5F1')).toBeGreaterThan(7);
+});
+
+test('Motion player deck uses manager scores without applying the multiplier twice', async ({ page }) => {
+  const cards = page.locator('#motion-deck .motion-player');
+  await expect(cards).toHaveCount(2);
+  const captain = cards.filter({ hasText: 'Saka' });
+  await expect(captain.locator('.motion-player-score')).toHaveText('16');
+  await expect(captain).toContainText('Multiplier ×2');
+  await page.locator('#motion-pitch-toggle').click();
+  await expect(page.locator('#motion-selected-squad')).toBeVisible();
+  await page.locator('#motion-manager').selectOption('202');
+  await expect(cards.filter({ hasText: 'Haaland' })).toHaveCount(1);
+  await expect(cards.filter({ hasText: 'Saka' })).toHaveCount(0);
+  await expect(page.locator('.crystal-bottom-nav a')).toHaveCount(5);
+});
+
+test('Motion honors reduced motion and chapter navigation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(page.locator('#motion-deck .motion-player')).toHaveCount(2);
+  await expect.poll(() => page.evaluate(() => window.getComputedStyle(document.documentElement).scrollSnapType)).toBe('none');
+  await page.locator('.crystal-bottom-nav').getByRole('link', { name: 'Players' }).click();
+  await expect(page).toHaveURL(/#motion-players$/);
+  await expect(page.locator('.crystal-bottom-nav').getByRole('link', { name: 'Players' })).toHaveAttribute('aria-current','location');
 });
