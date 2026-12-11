@@ -91,3 +91,5 @@ body.motion-v3 .crystal-footer p,body.motion-v3 .crystal-footer small{color:var(
 body.motion-v3 .crystal-footer h2,body.motion-v3 .crystal-footer .crystal-fpl-link,body.motion-v3 .crystal-footer-bottom a{color:var(--motion-gold)}
 body.motion-v3 .crystal-footer-links a,body.motion-v3 .crystal-footer-lockup strong{color:var(--motion-paper)}
 body.motion-v3 .live-section .live-chip{color:var(--brass-text)}
+
+/* V3 Linux baseline review: CI run 48686591111, four viewport renders inspected; only intentional full-page snapshot changes remain. */
