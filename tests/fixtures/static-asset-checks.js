@@ -36,9 +36,8 @@ export async function checkModeAssets(page, url) {
 }
 
 export async function checkEditorialLayout(page) {
-  const mobileNav = page.viewportSize().width < 768;
-  const nav = page.locator(mobileNav ? '.crystal-bottom-nav' : '.crystal-desktop-nav');
-  await nav.getByRole('link', { name: mobileNav ? 'Matchday' : 'Home' }).click();
+  const nav = page.locator('.crystal-bottom-nav');
+  await nav.getByRole('link', { name: 'Home' }).click();
   await expect(page.locator('#crystal-hero-title')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const lead = await page.locator('.crystal-hero').evaluate(element => ({
