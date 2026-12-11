@@ -330,3 +330,40 @@ test('Motion honors reduced motion and chapter navigation', async ({ page }) => 
   await expect(page).toHaveURL(/#motion-players$/);
   await expect(page.locator('.crystal-bottom-nav').getByRole('link', { name: 'Players' })).toHaveAttribute('aria-current','location');
 });
+
+
+test('Standings expansion shows Motion jerseys, player scores and accessible motion', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile-390', 'Exercises the mobile standings shown in the report.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route(/\/api\/war-room\/manager\/101\?/, async route => {
+    const metrics = managerMetricsFor(101);
+    metrics.squad.push({
+      id: 77, name: 'Bench Player', team: 'MCI', position: 4, slot: 12,
+      points: null, multiplier: 0, captain: false, viceCaptain: false
+    });
+    await route.fulfill({ json: { entry: 101, event: 2, metrics } });
+  });
+  await page.reload();
+  const row = page.locator('[data-live-entry="101"]');
+  await row.getByRole('button', { name: 'Player scores' }).click();
+  const region = row.getByRole('region', { name: /player score cards/i });
+  const cards = region.locator('.motion-player');
+  await expect(cards).toHaveCount(3);
+  const captain = cards.filter({ hasText: 'Saka' });
+  const bench = cards.filter({ hasText: 'Bench Player' });
+  await captain.scrollIntoViewIfNeeded();
+  await expect(captain.locator('.motion-player-score')).toHaveText('16');
+  await expect(captain).toContainText('Multiplier ×2');
+  await expect(bench.locator('.motion-player-score')).toHaveText('—');
+  await expect(captain.locator('[data-kit-body]')).toHaveAttribute('fill', '#E1262C');
+  await expect(bench.locator('[data-kit-body]')).toHaveAttribute('fill', '#86C4EA');
+  await expect.poll(() => captain.evaluate(card => window.getComputedStyle(card).animationName)).toBe('motion-card-enter');
+  const next = row.getByRole('button', { name: 'Next player' });
+  await next.click();
+  await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(5);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => captain.evaluate(card => window.getComputedStyle(card).animationName)).toBe('none');
+  await row.getByText('Show tactical pitch', { exact: true }).click();
+  await expect(row.locator('.live-squad-pitch')).toBeVisible();
+  await expect(page.locator('#motion-deck [data-kit-body]').first()).toHaveAttribute('fill', '#E1262C');
+});

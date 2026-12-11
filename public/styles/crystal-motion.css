@@ -93,3 +93,62 @@ body.motion-v3 .crystal-footer-links a,body.motion-v3 .crystal-footer-lockup str
 body.motion-v3 .live-section .live-chip{color:var(--brass-text)}
 
 /* V3 Linux baseline review: CI run 48686591111, four viewport renders inspected; only intentional full-page snapshot changes remain. */
+
+/* Motion cards in the standings expansion. The tactical view remains optional. */
+.motion-inline-squad {
+  min-width: 0;
+  padding: clamp(12px, 3vw, 22px);
+  background: var(--motion-ink);
+  color: var(--motion-paper);
+  border: 1px solid var(--motion-rule);
+  border-radius: 10px;
+}
+.motion-inline-toolbar, .motion-inline-arrows { display: flex; align-items: center; gap: 8px; }
+.motion-inline-toolbar { justify-content: space-between; }
+.motion-inline-toolbar h3 { margin: 0; color: var(--motion-paper); font: 500 20px/1.1 var(--font-editorial); }
+.motion-inline-arrows button, .motion-inline-pitch summary {
+  color: var(--motion-paper);
+  background: var(--motion-card);
+  border: 1px solid var(--motion-rule);
+  font: 600 14px/1.25 var(--font-ui);
+}
+.motion-inline-arrows button { min-width: 44px; min-height: 44px; border-radius: 50%; font-size: 22px; }
+.motion-inline-arrows button:disabled { opacity: 0.66; }
+.motion-inline-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, calc((100% - 36px) / 4));
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  padding: 5px 1px 12px;
+  margin-top: 8px;
+  scrollbar-color: var(--motion-violet) transparent;
+}
+.motion-inline-pitch summary { cursor: pointer; min-height: 44px; width: max-content; max-width: 100%; padding: 12px; border-radius: 6px; }
+.motion-inline-pitch .live-squad { margin-top: 8px; }
+.motion-player-art {
+  background: repeating-linear-gradient(132deg, transparent 0 24px, var(--motion-rule) 25px, transparent 26px),
+    radial-gradient(ellipse at 50% 100%, var(--crystal-glow), transparent 75%);
+}
+.motion-player-art svg.motion-kit { width: 78px; height: 78px; }
+.motion-player-position, .motion-player-role {
+  position: absolute;
+  top: 8px;
+  font: 650 12px/1.2 var(--font-ui);
+}
+.motion-player-position { left: 10px; color: var(--motion-muted); }
+.motion-player-role { right: 10px; left: auto; }
+@media (max-width: 767px) {
+  .motion-inline-rail { grid-auto-columns: minmax(137px, calc((100% - 12px) / 2)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-player[data-motion-revealed] { animation: motion-card-enter .52s cubic-bezier(.22, 1, .36, 1) both; }
+  .motion-player[data-motion-revealed] .motion-player-score { animation: motion-score-enter .42s .08s cubic-bezier(.22, 1, .36, 1) both; }
+}
+@keyframes motion-card-enter { from { opacity: .58; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes motion-score-enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .motion-inline-rail, #motion-deck { scroll-behavior: auto; scroll-snap-type: none; }
+}

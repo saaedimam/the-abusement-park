@@ -1,4 +1,5 @@
 import { renderSquad } from './live.js';
+import { observeMotionPlayerCards, renderMotionPlayerCard } from './motion-player-card.js';
 const manager = document.getElementById('motion-manager');
 const deck = document.getElementById('motion-deck');
 const status = document.getElementById('motion-player-status');
@@ -9,37 +10,11 @@ const next = document.getElementById('motion-next');
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 let rows = [];
 let lastDetail = {};
+let stopDeckMotion = () => {};
 function node(tag, className, text) {
   const el = document.createElement(tag);
   if (className) el.className = className;
   if (text != null) el.textContent = String(text);
-  return el;
-}
-function shirt() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 100 100');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(svg.namespaceURI, 'path');
-  path.setAttribute('d', 'M32 12 19 18 5 39 22 51 30 40 30 87 70 87 70 40 78 51 95 39 81 18 68 12 60 24 40 24Z');
-  svg.append(path);
-  return svg;
-}
-function card(player, team) {
-  const position = ['GK', 'DEF', 'MID', 'FWD'][player.position - 1] || 'Position unknown';
-  const boost = team.active_chip === 'bboost' || team.chip === 'bboost';
-  const role = player.projectedOut ? 'Projected OUT' : player.projectedIn ? 'Projected IN' : player.captain ? 'Captain' : player.viceCaptain ? 'Vice captain' : player.slot > 11 ? (boost ? 'Bench boost' : 'Bench') : 'Starter';
-  const el = node('article', 'motion-player');
-  if (player.captain) el.setAttribute('data-captain', '');
-  if (role === 'Bench' || role === 'Projected OUT') el.setAttribute('data-bench', '');
-  const art = node('div', 'motion-player-art');
-  art.append(node('span', 'motion-player-role', position + ' · ' + role), shirt());
-  const body = node('div', 'motion-player-body');
-  body.append(node('p', 'motion-player-meta', player.team || position), node('h3', '', player.name || 'Unknown player'));
-  const points = player.points == null || player.points === '' ? '—' : player.points;
-  body.append(node('strong', 'motion-player-score', points), node('p', 'motion-player-meta', 'Reported player points'));
-  const multiplier = player.multiplier == null ? 'Multiplier unavailable' : 'Multiplier ×' + player.multiplier;
-  body.append(node('p', 'motion-player-detail', multiplier));
-  el.append(art, body);
   return el;
 }
 function controls() {
@@ -50,7 +25,9 @@ function draw() {
   const team = rows.find(row => String(row.entry) === manager.value);
   const squad = Array.isArray(team?.squad) ? team.squad : [];
   const oldScroll = deck.scrollLeft;
-  deck.replaceChildren(...squad.map(player => card(player, team)));
+  stopDeckMotion();
+  deck.innerHTML = squad.map(player => renderMotionPlayerCard(player, team)).join('');
+  stopDeckMotion = observeMotionPlayerCards(deck);
   deck.scrollLeft = oldScroll;
   pitchToggle.disabled = !squad.length;
   pitch.innerHTML = squad.length ? renderSquad(team, 'motion-selected-squad') : '';
