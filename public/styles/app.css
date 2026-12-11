@@ -58,6 +58,7 @@
  --cm-ref-deep-glass:rgba(57,35,74,.28);
  --cm-ref-shadow-glass-15:rgba(69,39,88,.15);
  --cm-ref-shadow-glass-16:rgba(69,39,88,.16);
+ --motion-ink:#191820;--motion-paper:#F5F0E6;--motion-violet:#C8B0FF;--motion-purple:#67449A;--motion-gold:#D9C29B;--motion-card:#2C2937;--motion-rule:#60566C;--motion-muted:#C6BECF;--motion-insights:#302343;--motion-line:#D7CFC8;--motion-ink-glass:rgba(25,24,32,.96);
  --radius-sm:4px;--radius-md:6px;--radius-lg:8px;--page-gutter:32px;--content-width:1180px;--sticky-top:0;
 }
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}
