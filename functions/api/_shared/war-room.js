@@ -173,7 +173,7 @@ export async function managerMetrics({ entry, event, env, cache, state, eventDat
     const active = player.projectedIn || ((player.slot <= 11 || picks.active_chip === 'bboost') && !player.projectedOut);
     return {
       id: player.id, name: player.name, team: player.team, position: player.position, slot: player.slot,
-      points: player.points, multiplier: player.multiplier, captain: player.captain,
+      points: player.points, rawPoints: player.rawPoints, multiplier: player.multiplier, captain: player.captain,
       viceCaptain: player.viceCaptain,
       ...(player.projectedIn ? { projectedIn: true, replaces: player.replaces } : {}),
       ...(player.projectedOut ? { projectedOut: true } : {}),

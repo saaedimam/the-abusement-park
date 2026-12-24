@@ -1236,6 +1236,343 @@ body.motion-v3 .motion-insights #live-ownership {
   font-size: 13px;
 }
 
+#live-compare .live-compare-picks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+
+#live-compare .live-compare-swap {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--text-primary-light);
+  background: var(--surface-archive);
+  border: 1px solid var(--border-control-light);
+  border-radius: var(--radius-sm);
+  font: 600 12px/1 var(--font-data);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#live-compare .live-compare-swap:hover {
+  background: var(--hover-light);
+}
+
+#live-compare .live-compare-scoreboard {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--surface-archive);
+  border: 1px solid var(--border-subtle-light);
+  border-radius: var(--radius-sm);
+}
+
+#live-compare .live-compare-score-head {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle-light);
+}
+
+#live-compare .live-compare-col {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+#live-compare .live-compare-kicker {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#live-compare .live-compare-big-score {
+  color: var(--text-primary-light);
+  font: 600 clamp(28px, 4vw, 40px)/1.05 var(--font-editorial);
+}
+
+#live-compare .live-compare-source {
+  color: var(--text-secondary-light);
+  font: 500 11px/1.3 var(--font-data);
+}
+
+#live-compare .live-compare-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+#live-compare .live-compare-table-wrap {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+#live-compare .live-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 12px/1.4 var(--font-ui);
+}
+
+#live-compare .live-compare-table th,
+#live-compare .live-compare-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--border-subtle-light);
+  color: var(--text-primary-light);
+  text-align: left;
+  vertical-align: top;
+}
+
+#live-compare .live-compare-table thead th {
+  color: var(--text-secondary-light);
+  font: 600 11px/1.3 var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#live-compare .live-compare-table tbody th {
+  font-weight: 500;
+}
+
+#live-compare .live-compare-margins {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 8px;
+  padding: 0;
+  list-style: none;
+  font: 400 12px/1.45 var(--font-ui);
+  color: var(--text-primary-light);
+}
+
+#live-compare .live-compare-margins li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+#live-compare .live-compare-margin-label {
+  min-width: 72px;
+  color: var(--brass-text);
+  font: 600 11px/1.3 var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+#live-compare .live-compare-margin-text {
+  color: var(--text-secondary-light);
+  overflow-wrap: anywhere;
+}
+
+#live-compare .live-compare-block {
+  margin-top: 18px;
+}
+
+#live-compare .live-compare-exposure-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#live-compare .live-compare-exposure-card {
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface-archive);
+  border: 1px solid var(--border-subtle-light);
+  border-radius: var(--radius-sm);
+}
+
+#live-compare .live-compare-exposure-title {
+  margin: 0 0 8px;
+  color: var(--text-primary-light);
+  font: 600 13px/1.3 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+#live-compare .live-compare-dl {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  font-size: 12px;
+}
+
+#live-compare .live-compare-dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#live-compare .live-compare-dl dt {
+  color: var(--text-secondary-light);
+}
+
+#live-compare .live-compare-dl dd {
+  margin: 0;
+  color: var(--text-primary-light);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+#live-compare .live-compare-side-card {
+  min-width: 0;
+  padding: 12px;
+  background: var(--surface-archive);
+  border: 1px solid var(--border-subtle-light);
+  border-radius: var(--radius-sm);
+}
+
+#live-compare .live-compare-side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+#live-compare .live-compare-side-head .live-panel-label {
+  margin: 0 0 8px;
+}
+
+#live-compare .live-compare-subtotal {
+  color: var(--text-primary-light);
+  font: 600 13px/1.3 var(--font-data);
+}
+
+#live-compare .live-compare-pos-group + .live-compare-pos-group {
+  margin-top: 10px;
+}
+
+#live-compare .live-compare-pos-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  color: var(--brass-text);
+  border-bottom: 1px solid var(--border-subtle-light);
+  font: 600 11px/1.3 var(--font-data);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#live-compare .live-compare-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#live-compare .live-compare-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-subtle-light);
+}
+
+#live-compare .live-compare-row.is-benched .live-compare-player-name,
+#live-compare .live-compare-row.is-benched .live-compare-pts {
+  color: var(--text-secondary-light);
+}
+
+#live-compare .live-compare-player {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+#live-compare .live-compare-player-name {
+  color: var(--text-primary-light);
+  font: 600 13px/1.3 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+#live-compare .live-compare-player-meta {
+  color: var(--text-secondary-light);
+  font: 400 11px/1.3 var(--font-data);
+}
+
+#live-compare .live-compare-raw {
+  margin-left: 6px;
+  color: var(--text-secondary-light);
+  font-style: italic;
+}
+
+#live-compare .live-compare-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+#live-compare .live-compare-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  color: var(--text-secondary-light);
+  background: var(--surface-archive-raised);
+  border: 1px solid var(--border-subtle-light);
+  border-radius: var(--radius-sm);
+  font: 600 10px/1.4 var(--font-data);
+  text-transform: uppercase;
+}
+
+#live-compare .live-compare-badge.is-cap {
+  color: var(--brass-text);
+  border-color: var(--brass-text);
+}
+
+#live-compare .live-compare-badge.is-proj {
+  color: var(--text-primary-light);
+  border-style: dashed;
+}
+
+#live-compare .live-compare-pts {
+  color: var(--text-primary-light);
+  font: 600 13px/1.3 var(--font-data);
+}
+
+#live-compare .live-compare-shared-head,
+#live-compare .live-compare-shared-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr);
+  gap: 10px;
+  align-items: start;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-subtle-light);
+}
+
+#live-compare .live-compare-shared-head {
+  color: var(--text-secondary-light);
+  font: 600 11px/1.3 var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#live-compare .live-compare-shared-scores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  text-align: right;
+  font: 500 12px/1.3 var(--font-data);
+}
+
+#live-compare .live-compare-shared-cell {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+
+#live-compare .live-compare-shared-diff {
+  color: var(--text-primary-light);
+  font-weight: 600;
+}
+
+#live-compare .live-compare-note.is-warning {
+  margin: 8px 0 6px;
+  padding: 8px 10px;
+  color: var(--text-primary-light);
+  background: var(--surface-archive);
+  border-left: 3px solid var(--brass-text);
+  font: 500 12px/1.4 var(--font-ui);
+}
+
 .live-rivalry {
   margin-top: 16px;
   padding-top: 12px;
@@ -1543,6 +1880,11 @@ body.motion-v3 .crystal-bottom-nav a[aria-current] {
   .live-differential-grid,
   .live-compare-picks,
   .live-compare-squads { grid-template-columns: 1fr; }
+  #live-compare .live-compare-picks { grid-template-columns: 1fr; }
+  #live-compare .live-compare-swap { justify-self: start; }
+  #live-compare .live-compare-exposure-grid { grid-template-columns: 1fr; }
+  #live-compare .live-compare-shared-head,
+  #live-compare .live-compare-shared-row { grid-template-columns: 1fr; }
   #live-ownership .live-panel,
   #live-compare .live-panel { padding: 14px; }
 }

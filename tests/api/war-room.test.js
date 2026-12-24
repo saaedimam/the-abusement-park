@@ -128,8 +128,11 @@ describe('War Room resource contracts', () => {
       'https://example.test/api/war-room/manager/101?event=2', { entry: '101' }
     ))).json();
     expect(body.metrics.squad.find(p => p.id === 11).points).toBe(0);
+    expect(body.metrics.squad.find(p => p.id === 11).rawPoints).toBe(0);
     expect(body.metrics.squad.find(p => p.id === 22).points).toBeNull();
+    expect(body.metrics.squad.find(p => p.id === 22).rawPoints).toBeNull();
     expect(body.metrics.squad.find(p => p.id === 33).points).toBe(8);
+    expect(body.metrics.squad.find(p => p.id === 33).rawPoints).toBe(4);
     expect(body.meta.freshness).toBe('degraded');
   });
 

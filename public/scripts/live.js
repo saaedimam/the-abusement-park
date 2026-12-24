@@ -1,7 +1,16 @@
 import { LEAGUE_ID } from './data.js';
 import { currentPlayerByEntry, escapeHtml, fplProfileUrl } from './domain.js';
 import { observeMotionPlayerCards, renderMotionPlayerCard } from './motion-player-card.js';
-import { archiveIdentity, chipBadge, formatHitScore, leagueOwnership, rankMovement, rivalryRecord } from './league.js';
+import {
+  archiveIdentity,
+  chipBadge,
+  compareManagers,
+  formatHitScore,
+  leagueOwnership,
+  positionLabel,
+  rankMovement,
+  rivalryRecord,
+} from './league.js';
 
 // One reference timezone for both live clocks, independent of the viewer's device.
 const clockOptions = { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
@@ -410,41 +419,287 @@ export function squadList(manager) {
   </article>`;
 }
 
-function nameList(players) {
-  if (!players.length) return '<p class="empty-note">None</p>';
-  return `<ul class="live-name-list">${players.map(player => `<li>${escapeHtml(player.name)}</li>`).join('')}</ul>`;
+function formatSigned(value) {
+  if (value == null || !Number.isFinite(value)) return '—';
+  if (value > 0) return `+${escapeHtml(value)}`;
+  if (value < 0) return `−${escapeHtml(Math.abs(value))}`;
+  return '0';
 }
 
-function renderComparison(left, right) {
+function formatHitValue(value) {
+  if (value == null || !Number.isFinite(value)) return '—';
+  if (value > 0) return `−${escapeHtml(value)}`;
+  return '0';
+}
+
+function formatScoreSource(source) {
+  if (source === 'projection') return 'Projected';
+  if (source === 'official') return 'Official';
+  if (source === 'pending') return 'Pending';
+  return 'Unavailable';
+}
+
+function formatMarginSummary(gap, leftName, rightName) {
+  if (!gap?.available) return '<span class="live-compare-margin-text">Unavailable</span>';
+  if (gap.isTie) {
+    return '<span class="live-compare-margin-text">Level · <strong>1</strong> to lead outright</span>';
+  }
+  const leaderName = gap.leader === 'left' ? leftName : rightName;
+  const trailingName = gap.trailing === 'left' ? leftName : rightName;
+  return `<span class="live-compare-margin-text"><strong>${escapeHtml(leaderName)}</strong> leads by ${escapeHtml(gap.margin)} · ${escapeHtml(trailingName)} needs <strong>${escapeHtml(gap.toLevel)}</strong> to level, <strong>${escapeHtml(gap.toLead)}</strong> to lead</span>`;
+}
+
+function compareBadges(player) {
+  const badges = [];
+  if (player.tripleCaptain) badges.push('<span class="live-compare-badge is-cap">TC</span>');
+  else if (player.captain) badges.push('<span class="live-compare-badge is-cap">C</span>');
+  if (player.viceCaptain) badges.push('<span class="live-compare-badge">V</span>');
+  if (player.captaincyProjected) badges.push('<span class="live-compare-badge is-proj">Proj C</span>');
+  if (player.multiplier > 1 && !player.tripleCaptain) badges.push(`<span class="live-compare-badge">×${escapeHtml(player.multiplier)}</span>`);
+  if (player.projectedIn) badges.push('<span class="live-compare-badge is-proj">Proj IN</span>');
+  if (player.projectedOut) badges.push('<span class="live-compare-badge is-proj">Proj OUT</span>');
+  if (player.benched && !player.projectedOut) badges.push('<span class="live-compare-badge is-bench">Bench</span>');
+  if (player.toPlay) badges.push('<span class="live-compare-badge is-pending">To play</span>');
+  return badges.length ? `<span class="live-compare-badges">${badges.join('')}</span>` : '';
+}
+
+function renderExclusiveSide(title, groups, subtotal) {
+  const body = groups.length
+    ? groups.map(group => `
+        <div class="live-compare-pos-group">
+          <div class="live-compare-pos-head">
+            <span>${escapeHtml(group.code)}</span>
+            <span class="live-compare-num">${liveScore(group.subtotal)}</span>
+          </div>
+          <ul class="live-compare-list">${group.players.map(player => {
+            const meta = [player.team, positionLabel(player.position)].filter(Boolean).join(' · ');
+            const rawNote = player.benched && player.rawPoints != null
+              ? `<span class="live-compare-raw">raw ${escapeHtml(player.rawPoints)}</span>`
+              : '';
+            return `<li class="live-compare-row${player.benched ? ' is-benched' : ''}">
+              <div class="live-compare-player">
+                <span class="live-compare-player-name">${escapeHtml(player.name)}</span>
+                <span class="live-compare-player-meta">${escapeHtml(meta)}${rawNote}</span>
+                ${compareBadges(player)}
+              </div>
+              <span class="live-compare-pts live-compare-num">${liveScore(player.countedPoints)}</span>
+            </li>`;
+          }).join('')}</ul>
+        </div>`).join('')
+    : '<p class="empty-note">None</p>';
+  return `<section class="live-compare-side-card">
+    <div class="live-compare-side-head">
+      <h4 class="live-panel-label">${escapeHtml(title)}</h4>
+      <span class="live-compare-subtotal live-compare-num">${liveScore(subtotal)}</span>
+    </div>
+    ${body}
+  </section>`;
+}
+
+function renderSharedPairRow(pair) {
+  const meta = [pair.team, positionLabel(pair.position)].filter(Boolean).join(' · ');
+  const sideText = (side) => {
+    const rawNote = side.benched && side.rawPoints != null
+      ? ` <span class="live-compare-raw">(raw ${escapeHtml(side.rawPoints)})</span>`
+      : '';
+    return `<span class="live-compare-shared-cell">${liveScore(side.countedPoints)}${compareBadges(side)}${rawNote}</span>`;
+  };
+  return `<li class="live-compare-shared-row">
+    <div class="live-compare-player">
+      <span class="live-compare-player-name">${escapeHtml(pair.name)}</span>
+      <span class="live-compare-player-meta">${escapeHtml(meta)}</span>
+    </div>
+    <div class="live-compare-shared-scores">
+      ${sideText(pair.left)}
+      ${sideText(pair.right)}
+      <span class="live-compare-shared-diff live-compare-num">${formatSigned(pair.diff)}</span>
+    </div>
+  </li>`;
+}
+
+function renderExposureCard(label, side, manager) {
+  const chip = manager.chipInfo ? `${escapeHtml(manager.chipInfo.label)} (${escapeHtml(manager.chipInfo.code)})` : 'None';
+  const captain = side.captainName
+    ? `${escapeHtml(side.captainName)}${side.captainProjected ? ' (projected)' : ''}${side.captainToPlay ? ` · ${escapeHtml(side.captainExposure)} to play` : ''}`
+    : '—';
+  const vice = side.viceName || manager.vice?.name ? escapeHtml(side.viceName || manager.vice.name) : '—';
+  const toPlayDetail = side.toPlayTotal == null
+    ? '—'
+    : side.toPlayExclusive != null && side.toPlayShared != null
+      ? `${escapeHtml(side.toPlayTotal)} (${escapeHtml(side.toPlayExclusive)} excl · ${escapeHtml(side.toPlayShared)} shared)`
+      : escapeHtml(side.toPlayTotal);
+  return `<div class="live-compare-exposure-card">
+    <h5 class="live-compare-exposure-title">${escapeHtml(label)}</h5>
+    <dl class="live-compare-dl">
+      <div><dt>Captain</dt><dd>${captain}</dd></div>
+      <div><dt>Vice</dt><dd>${vice}</dd></div>
+      <div><dt>Active chip</dt><dd>${chip}</dd></div>
+      <div><dt>To play</dt><dd>${toPlayDetail}</dd></div>
+    </dl>
+  </div>`;
+}
+
+function renderReconciliationTable(cmp) {
+  const l = cmp.reconciliation.left;
+  const r = cmp.reconciliation.right;
+  const row = (label, leftVal, rightVal, diffVal = '') => `
+    <tr>
+      <th scope="row">${escapeHtml(label)}</th>
+      <td class="live-compare-num">${leftVal}</td>
+      <td class="live-compare-num">${rightVal}</td>
+      <td class="live-compare-num">${diffVal}</td>
+    </tr>`;
+  const discrepancyNotes = [];
+  if (l.hasDiscrepancy) {
+    discrepancyNotes.push(`${escapeHtml(cmp.left.playerName)}: squad sum differs from reported score by ${formatSigned(l.grossDiscrepancy ?? l.netDiscrepancy)}.`);
+  }
+  if (r.hasDiscrepancy) {
+    discrepancyNotes.push(`${escapeHtml(cmp.right.playerName)}: squad sum differs from reported score by ${formatSigned(r.grossDiscrepancy ?? r.netDiscrepancy)}.`);
+  }
+  return `<section class="live-compare-block" aria-label="Gameweek gap breakdown">
+    <h4 class="live-panel-label">GW gap breakdown</h4>
+    <div class="live-compare-table-wrap">
+      <table class="live-compare-table">
+        <thead>
+          <tr>
+            <th scope="col">Line</th>
+            <th scope="col" class="live-compare-num">${escapeHtml(cmp.left.playerName)}</th>
+            <th scope="col" class="live-compare-num">${escapeHtml(cmp.right.playerName)}</th>
+            <th scope="col" class="live-compare-num">Δ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${row('Exclusive picks', liveScore(l.exclusiveTotal), liveScore(r.exclusiveTotal), formatSigned(cmp.exclusive.advantage.diff))}
+          ${row('Shared picks', liveScore(l.sharedTotal), liveScore(r.sharedTotal), formatSigned(cmp.shared.advantage.diff))}
+          ${row('Squad gross', liveScore(l.squadGross), liveScore(r.squadGross), formatSigned(cmp.reconciliation.explainedGrossDiff))}
+          ${row('Reported gross', liveScore(l.reportedGross), liveScore(r.reportedGross), '—')}
+          ${row('Transfer hits', formatHitValue(l.hitCost), formatHitValue(r.hitCost), formatSigned(cmp.reconciliation.hitDiff))}
+          ${row('GW net', liveScore(l.reportedNet), liveScore(r.reportedNet), formatSigned(cmp.margins.gameweek.diff))}
+        </tbody>
+      </table>
+    </div>
+    ${discrepancyNotes.length ? `<p class="live-compare-note is-warning" role="status">Reconciliation note: ${discrepancyNotes.join(' ')}</p>` : ''}
+    <p class="live-panel-note">Counted scores already include captaincy and chip multipliers; hits apply once. Raw bench points are shown separately and excluded from totals unless Bench Boost is active.</p>
+  </section>`;
+}
+
+export function renderComparison(left, right, currentEvent = null) {
   if (!left || !right) return '<p class="empty-note">Choose two managers.</p>';
-  const leftAvailable = left.picksKnown === true && Array.isArray(left.squad);
-  const rightAvailable = right.picksKnown === true && Array.isArray(right.squad);
-  const leftIds = new Set((left.squad || []).map(player => player.id));
-  const rightIds = new Set((right.squad || []).map(player => player.id));
-  const shared = (left.squad || []).filter(player => rightIds.has(player.id));
-  const onlyLeft = (left.squad || []).filter(player => !rightIds.has(player.id));
-  const onlyRight = (right.squad || []).filter(player => !leftIds.has(player.id));
-  const coverage = `<p class="live-panel-note">Squad coverage: ${escapeHtml(left.playerName)} — ${leftAvailable ? 'loaded' : 'unavailable'} (${escapeHtml(left.managerFreshness || 'unknown freshness')}); ${escapeHtml(right.playerName)} — ${rightAvailable ? 'loaded' : 'unavailable'} (${escapeHtml(right.managerFreshness || 'unknown freshness')}).</p>`;
+  const cmp = compareManagers(left, right, { currentEvent });
+  const gwLabel = cmp.currentEvent ? `GW ${escapeHtml(cmp.currentEvent)}` : 'Gameweek';
+
+  const statusBits = [];
+  if (cmp.hasProjected) statusBits.push('Includes projected scores/captaincy or auto-subs.');
+  if (cmp.left.freshness && cmp.left.freshness !== 'fresh') statusBits.push(`${cmp.left.playerName}: ${cmp.left.freshness} data.`);
+  if (cmp.right.freshness && cmp.right.freshness !== 'fresh') statusBits.push(`${cmp.right.playerName}: ${cmp.right.freshness} data.`);
+  if (cmp.eventMismatch) statusBits.push(`Gameweek mismatch (${cmp.left.playerName} GW ${cmp.left.event}, ${cmp.right.playerName} GW ${cmp.right.event}).`);
+
+  const coverage = `<p class="live-panel-note">Squad coverage: ${escapeHtml(cmp.left.playerName)} — ${cmp.left.picksKnown ? 'loaded' : 'unavailable'} (${escapeHtml(cmp.left.freshness || 'unknown freshness')}); ${escapeHtml(cmp.right.playerName)} — ${cmp.right.picksKnown ? 'loaded' : 'unavailable'} (${escapeHtml(cmp.right.freshness || 'unknown freshness')}).</p>`;
+  const notice = statusBits.length ? `<p class="live-gap" role="status">${escapeHtml(statusBits.join(' '))}</p>` : '';
+
+  const scoreboard = `<section class="live-compare-scoreboard" aria-label="Head-to-head scoreboard">
+    <div class="live-compare-score-head">
+      <div class="live-compare-col">
+        <span class="live-compare-kicker">${escapeHtml(cmp.left.playerName)}</span>
+        <span class="live-compare-big-score live-compare-num">${liveScore(cmp.left.gameweekNet)}</span>
+        <span class="live-compare-source">${escapeHtml(gwLabel)} net · ${escapeHtml(formatScoreSource(cmp.left.scoreSource))}</span>
+      </div>
+      <div class="live-compare-col">
+        <span class="live-compare-kicker">${escapeHtml(cmp.right.playerName)}</span>
+        <span class="live-compare-big-score live-compare-num">${liveScore(cmp.right.gameweekNet)}</span>
+        <span class="live-compare-source">${escapeHtml(gwLabel)} net · ${escapeHtml(formatScoreSource(cmp.right.scoreSource))}</span>
+      </div>
+    </div>
+    <div class="live-compare-table-wrap">
+      <table class="live-compare-table">
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col" class="live-compare-num">${escapeHtml(cmp.left.playerName)}</th>
+            <th scope="col" class="live-compare-num">${escapeHtml(cmp.right.playerName)}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">League rank</th><td class="live-compare-num">${cmp.left.rank != null ? escapeHtml(cmp.left.rank) : '—'}</td><td class="live-compare-num">${cmp.right.rank != null ? escapeHtml(cmp.right.rank) : '—'}</td></tr>
+          <tr><th scope="row">Overall season</th><td class="live-compare-num">${liveScore(cmp.left.season)}</td><td class="live-compare-num">${liveScore(cmp.right.season)}</td></tr>
+          <tr><th scope="row">Month (recorded)</th><td class="live-compare-num">${liveScore(cmp.left.month)}</td><td class="live-compare-num">${liveScore(cmp.right.month)}</td></tr>
+          <tr><th scope="row">GW gross</th><td class="live-compare-num">${liveScore(cmp.left.gameweekGross)}</td><td class="live-compare-num">${liveScore(cmp.right.gameweekGross)}</td></tr>
+          <tr><th scope="row">Transfer hits</th><td class="live-compare-num">${formatHitValue(cmp.left.hitCost)}</td><td class="live-compare-num">${formatHitValue(cmp.right.hitCost)}</td></tr>
+          <tr><th scope="row">GW net</th><td class="live-compare-num">${liveScore(cmp.left.gameweekNet)}</td><td class="live-compare-num">${liveScore(cmp.right.gameweekNet)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="live-compare-margins" aria-label="Leader and margin summary">
+      <li><span class="live-compare-margin-label">Overall</span>${formatMarginSummary(cmp.margins.overall, cmp.left.playerName, cmp.right.playerName)}</li>
+      <li><span class="live-compare-margin-label">Month</span>${formatMarginSummary(cmp.margins.month, cmp.left.playerName, cmp.right.playerName)}</li>
+      <li><span class="live-compare-margin-label">${escapeHtml(gwLabel)} net</span>${formatMarginSummary(cmp.margins.gameweek, cmp.left.playerName, cmp.right.playerName)}</li>
+    </ul>
+    <p class="live-panel-note">League tie-breaks are separate from points needed to draw level or lead outright.</p>
+  </section>`;
+
   const rivalry = rivalryRecord(left.entry, right.entry);
   const rivalryHtml = rivalry.available
-    ? `<section class="live-rivalry" aria-label="Archive rivalry">
-        <h4 class="live-panel-label">Archive rivalry</h4>
+    ? `<details class="live-pick-details live-rivalry" aria-label="Archive rivalry">
+        <summary>Archive rivalry</summary>
         <p>${escapeHtml(rivalry.leftName)} ${rivalry.leftTitles} title${rivalry.leftTitles === 1 ? '' : 's'} · ${escapeHtml(rivalry.rightName)} ${rivalry.rightTitles} title${rivalry.rightTitles === 1 ? '' : 's'}.</p>
         <p>${escapeHtml(rivalry.leftName)} won ${rivalry.leftTitlesOverRight} season${rivalry.leftTitlesOverRight === 1 ? '' : 's'} with ${escapeHtml(rivalry.rightName)} runner-up. ${escapeHtml(rivalry.rightName)} won ${rivalry.rightTitlesOverLeft} with ${escapeHtml(rivalry.leftName)} runner-up.</p>
         ${rivalry.meetings.length ? `<ul class="live-pick-list">${rivalry.meetings.map(season => `<li>${escapeHtml(season.year)} · ${escapeHtml(season.winner)} beat ${escapeHtml(season.runnerUp)}</li>`).join('')}</ul>` : ''}
         <p class="live-panel-note">${escapeHtml(rivalry.note)}</p>
-      </section>`
-    : `<section class="live-rivalry" aria-label="Archive rivalry"><h4 class="live-panel-label">Archive rivalry</h4><p class="live-panel-note">${escapeHtml(rivalry.note)}</p></section>`;
+      </details>`
+    : `<details class="live-pick-details live-rivalry" aria-label="Archive rivalry"><summary>Archive rivalry</summary><p class="live-panel-note">${escapeHtml(rivalry.note)}</p></details>`;
+
   const squadDetails = `<details class="live-pick-details"><summary>Full squad detail</summary><div class="live-compare-squads">${squadList(left)}${squadList(right)}</div></details>`;
-  if (!leftAvailable || !rightAvailable) {
-    return `${coverage}<p class="live-gap" role="status">Partial comparison. Exclusive and shared picks are withheld until both squads are available.</p>${squadDetails}${rivalryHtml}`;
+
+  if (!cmp.canCompareSquads) {
+    const reason = cmp.eventMismatch
+      ? 'Squad comparison withheld because the selected managers are on different gameweeks.'
+      : 'Partial comparison. Exclusive and shared picks are withheld until both squads are available.';
+    return `${scoreboard}${coverage}${notice}<p class="live-gap" role="status">${escapeHtml(reason)}</p>${squadDetails}${rivalryHtml}`;
   }
-  return `${coverage}
-    <div class="live-differential-grid">
-      <section><h4 class="live-panel-label">Only ${escapeHtml(left.playerName)} (${onlyLeft.length})</h4>${nameList(onlyLeft)}</section>
-      <section><h4 class="live-panel-label">Only ${escapeHtml(right.playerName)} (${onlyRight.length})</h4>${nameList(onlyRight)}</section>
-    </div>
-    <details class="live-pick-details"><summary>Shared picks (${shared.length})</summary>${nameList(shared)}</details>
+
+  const unequalHtml = cmp.shared.unequal.length
+    ? `<ul class="live-compare-list live-compare-shared-list">${cmp.shared.unequal.map(renderSharedPairRow).join('')}</ul>`
+    : '<p class="empty-note">No unequal shared contributions.</p>';
+  const equalHtml = cmp.shared.equal.length
+    ? `<details class="live-pick-details"><summary>Equal shared picks (${cmp.shared.equal.length})</summary><ul class="live-compare-list live-compare-shared-list">${cmp.shared.equal.map(renderSharedPairRow).join('')}</ul></details>`
+    : '';
+
+  const exclusiveSummary = cmp.exclusive.advantage.available
+    ? `<p class="live-panel-note">Exclusive advantage: ${formatMarginSummary(cmp.exclusive.advantage, cmp.left.playerName, cmp.right.playerName)}</p>`
+    : '';
+
+  return `${scoreboard}${coverage}${notice}
+    <section class="live-compare-block" aria-label="Exposure summary">
+      <h4 class="live-panel-label">Captaincy &amp; remaining exposure</h4>
+      <div class="live-compare-exposure-grid">
+        ${renderExposureCard(cmp.left.playerName, cmp.exposure.left, cmp.left)}
+        ${renderExposureCard(cmp.right.playerName, cmp.exposure.right, cmp.right)}
+      </div>
+    </section>
+    <section class="live-compare-block" aria-label="Exclusive picks">
+      ${exclusiveSummary}
+      <div class="live-differential-grid">
+        ${renderExclusiveSide(`Only ${cmp.left.playerName} (${cmp.exclusive.left.length})`, cmp.exclusive.leftGroups, cmp.exclusive.leftTotal)}
+        ${renderExclusiveSide(`Only ${cmp.right.playerName} (${cmp.exclusive.right.length})`, cmp.exclusive.rightGroups, cmp.exclusive.rightTotal)}
+      </div>
+    </section>
+    <section class="live-compare-block" aria-label="Shared picks">
+      <div class="live-compare-side-head">
+        <h4 class="live-panel-label">Shared picks (${cmp.shared.pairs.length})</h4>
+        <span class="live-compare-subtotal live-compare-num">${liveScore(cmp.shared.leftTotal)} vs ${liveScore(cmp.shared.rightTotal)}</span>
+      </div>
+      <div class="live-compare-shared-head" aria-hidden="true">
+        <span>Player</span>
+        <span class="live-compare-shared-scores">
+          <span>${escapeHtml(cmp.left.playerName)}</span>
+          <span>${escapeHtml(cmp.right.playerName)}</span>
+          <span>Δ</span>
+        </span>
+      </div>
+      ${unequalHtml}
+      ${equalHtml}
+    </section>
+    ${renderReconciliationTable(cmp)}
     ${squadDetails}
     ${rivalryHtml}`;
 }
@@ -455,13 +710,14 @@ function renderCompareControls(rows) {
     <h3 id="live-compare-title" class="live-panel-title">Compare managers</h3>
     <div class="live-compare-picks">
       <label for="compare-a">First manager <select id="compare-a">${options}</select></label>
+      <button type="button" id="compare-swap" class="live-compare-swap" aria-label="Swap compared managers">⇄ Swap</button>
       <label for="compare-b">Second manager <select id="compare-b">${options}</select></label>
     </div>
     <div id="live-compare-result" aria-live="polite"></div>
   </section>`;
 }
 
-function bindComparison(rows) {
+function bindComparison(rows, currentEvent = null) {
   const root = document.getElementById('live-compare');
   if (!root) return;
   root.hidden = rows.length < 2;
@@ -476,6 +732,7 @@ function bindComparison(rows) {
   root.innerHTML = renderCompareControls(rows);
   const first = root.querySelector('#compare-a');
   const second = root.querySelector('#compare-b');
+  const swap = root.querySelector('#compare-swap');
   const result = root.querySelector('#live-compare-result');
   first.value = entries.includes(previousFirst) ? previousFirst : entries[0];
   second.value = entries.includes(previousSecond) ? previousSecond : entries.find(entry => entry !== first.value);
@@ -486,10 +743,16 @@ function bindComparison(rows) {
       result.innerHTML = '<p class="empty-note">Choose two different managers.</p>';
       return;
     }
-    result.innerHTML = renderComparison(left, right);
+    result.innerHTML = renderComparison(left, right, currentEvent);
   };
   first.addEventListener('change', draw);
   second.addEventListener('change', draw);
+  swap?.addEventListener('click', () => {
+    const prevA = first.value;
+    first.value = second.value;
+    second.value = prevA;
+    draw();
+  });
   draw();
   restoreFocus?.();
 }
@@ -502,14 +765,14 @@ function setLiveJump(rows) {
   if (compareLink) compareLink.hidden = !rows || rows.length < 2;
 }
 
-function showLivePanels(rows) {
+function showLivePanels(rows, currentEvent = null) {
   const ownership = document.getElementById('live-ownership');
   if (ownership) {
     ownership.hidden = false;
     ownership.innerHTML = renderOwnership(rows);
   }
   setLiveJump(rows);
-  bindComparison(rows);
+  bindComparison(rows, currentEvent);
 }
 
 function hideLivePanels() {
@@ -559,6 +822,7 @@ function metricFields(metrics, fallbackSeason, career = {}) {
     careerAvgPct: career.careerAvgPct ?? metrics.careerAvgPct,
     seasons: career.seasons ?? metrics.seasons,
     month: metrics.month,
+    event: Number.isInteger(metrics.event) ? metrics.event : null,
     gameweek: metrics.gameweek,
     scoreSource: metrics.scoreSource ?? null,
     gameweekGross: metrics.gameweekGross ?? null,
@@ -623,7 +887,7 @@ export async function loadLiveStandings() {
     });
     const rows = standingsRows.length ? standingsRows : newEntryRows;
     const liveView = renderLiveStandings(container, rows, false, new Set(), '', standingsStatus(data.meta));
-    showLivePanels(rows);
+    showLivePanels(rows, currentEvent);
     if (typeof window.CustomEvent === 'function') window.dispatchEvent(new window.CustomEvent('crystal:standings', {
       detail: { currentEvent, rows, freshness: data.meta?.freshness, stale: data.meta?.stale, degraded: data.meta?.degraded }
     }));
@@ -641,7 +905,7 @@ export async function loadLiveStandings() {
         Object.assign(row, metricFields(metrics, row.season, career), { managerFreshness: freshness });
       });
       liveView.update(rows, standingsStatus(data.meta, metricsList.some(result => result.unavailable)));
-      showLivePanels(rows);
+      showLivePanels(rows, currentEvent);
       if (typeof window.CustomEvent === 'function') window.dispatchEvent(new window.CustomEvent('crystal:standings', {
         detail: { currentEvent, rows, freshness: data.meta?.freshness, stale: data.meta?.stale, degraded: data.meta?.degraded }
       }));
