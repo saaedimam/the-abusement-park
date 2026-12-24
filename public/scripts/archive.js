@@ -339,7 +339,27 @@ function init() {
     updateView(tabs[next].dataset.mode, tabs[next]);
   });
   const start = () => updateView('all', document.getElementById('tab-all'));
+  injectArchiveJsonLd();
   start();
+}
+
+function injectArchiveJsonLd() {
+  const script = document.getElementById('json-ld');
+  if (!script) return;
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ItemList',
+        name: 'The Abusement Park Season Champions',
+        itemListElement: seasons.map((season, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: `${season.year}: ${season.winner}`,
+        })),
+      },
+    ],
+  });
 }
 
 init();

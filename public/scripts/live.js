@@ -868,6 +868,7 @@ export async function loadLiveStandings() {
         teamName: displayTeamName(team.entry_name || 'Unknown team'),
         rank: team.rank,
         lastRank: team.last_rank,
+        standingsTotal: team.total,
         ...metricFields({}, team.total, career),
       };
     });

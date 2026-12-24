@@ -6,25 +6,27 @@ const put = (selector, value) => {
 };
 
 const isValidSeason = (value) =>
-  value != null && String(value).trim() !== '' && Number.isFinite(Number(value)) && Number(value) >= 0;
+  value != null && String(value).trim() !== '' && Number.isFinite(Number(value));
 
 window.addEventListener('crystal:standings', (event) => {
   const rows = Array.isArray(event.detail?.rows) ? event.detail.rows : [];
   const currentEvent = event.detail?.currentEvent;
+  const unavailable = event.detail?.unavailable === true;
   const stale = event.detail?.stale === true || event.detail?.freshness === 'stale';
   const ordered = [...rows].sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
-  const numericPoints = ordered
-    .filter(row => isValidSeason(row.season))
-    .map(row => Number(row.season));
   const leader = ordered[0];
-  const leaderPoints = numericPoints.length && isValidSeason(leader?.season) ? Number(leader.season).toLocaleString('en-GB') : '—';
+  const standingsValue = leader?.standingsTotal ?? leader?.season;
+  const leaderPoints = !unavailable && isValidSeason(standingsValue)
+    ? Number(standingsValue).toLocaleString('en-GB')
+    : '—';
   put('[data-motion-leader]', leader?.playerName || 'No leader available');
 
   put('[data-crystal-gw]', Number.isInteger(currentEvent) && currentEvent > 0 ? 'GW ' + currentEvent : 'LEAGUE');
   put('[data-crystal-mobile-gw]', Number.isInteger(currentEvent) && currentEvent > 0 ? String(currentEvent) : '—');
-  put('[data-crystal-status]', event.detail?.unavailable ? 'UNAVAILABLE' : stale ? 'LAST KNOWN STANDINGS' : event.detail?.degraded || event.detail?.freshness === 'degraded' ? 'PARTIAL DATA' : rows.length ? 'LEAGUE STANDINGS' : 'NO STANDINGS');
-  put('[data-crystal-managers]', String(rows.length));
-  put('[data-crystal-mobile-managers]', String(rows.length));
+  put('[data-crystal-status]', unavailable ? 'UNAVAILABLE' : stale ? 'LAST KNOWN STANDINGS' : event.detail?.degraded || event.detail?.freshness === 'degraded' ? 'PARTIAL DATA' : rows.length ? 'LEAGUE STANDINGS' : 'NO STANDINGS');
+  const managerCount = unavailable ? '—' : String(rows.length);
+  put('[data-crystal-managers]', managerCount);
+  put('[data-crystal-mobile-managers]', managerCount);
   put('[data-crystal-mobile-points]', leaderPoints);
   const heroPoints = document.querySelector('[data-crystal-hero-points]');
   if (heroPoints) {

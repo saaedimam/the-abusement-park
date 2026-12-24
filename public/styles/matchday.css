@@ -1294,7 +1294,7 @@ body.motion-v3 .motion-insights #live-ownership {
 
 #live-compare .live-compare-source {
   color: var(--text-secondary-light);
-  font: 500 11px/1.3 var(--font-data);
+  font: 500 12px/1.3 var(--font-data);
 }
 
 #live-compare .live-compare-num {
@@ -1325,7 +1325,7 @@ body.motion-v3 .motion-insights #live-ownership {
 
 #live-compare .live-compare-table thead th {
   color: var(--text-secondary-light);
-  font: 600 11px/1.3 var(--font-data);
+  font: 600 12px/1.3 var(--font-data);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -1354,7 +1354,7 @@ body.motion-v3 .motion-insights #live-ownership {
 #live-compare .live-compare-margin-label {
   min-width: 72px;
   color: var(--brass-text);
-  font: 600 11px/1.3 var(--font-data);
+  font: 600 12px/1.3 var(--font-data);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -1447,7 +1447,7 @@ body.motion-v3 .motion-insights #live-ownership {
   padding: 4px 0;
   color: var(--brass-text);
   border-bottom: 1px solid var(--border-subtle-light);
-  font: 600 11px/1.3 var(--font-data);
+  font: 600 12px/1.3 var(--font-data);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1486,7 +1486,7 @@ body.motion-v3 .motion-insights #live-ownership {
 
 #live-compare .live-compare-player-meta {
   color: var(--text-secondary-light);
-  font: 400 11px/1.3 var(--font-data);
+  font: 400 12px/1.3 var(--font-data);
 }
 
 #live-compare .live-compare-raw {
@@ -1509,7 +1509,7 @@ body.motion-v3 .motion-insights #live-ownership {
   background: var(--surface-archive-raised);
   border: 1px solid var(--border-subtle-light);
   border-radius: var(--radius-sm);
-  font: 600 10px/1.4 var(--font-data);
+  font: 600 12px/1.4 var(--font-data);
   text-transform: uppercase;
 }
 
@@ -1540,7 +1540,7 @@ body.motion-v3 .motion-insights #live-ownership {
 
 #live-compare .live-compare-shared-head {
   color: var(--text-secondary-light);
-  font: 600 11px/1.3 var(--font-data);
+  font: 600 12px/1.3 var(--font-data);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }

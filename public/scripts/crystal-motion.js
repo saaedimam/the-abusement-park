@@ -56,8 +56,15 @@ window.addEventListener('crystal:standings', event => {
   for (const [panel, note] of [['live-compare','motion-compare-status'],['live-ownership','motion-insights-status']]) {
     const target = document.getElementById(panel);
     const message = document.getElementById(note);
+    if (!target || !message) continue;
     message.hidden = !target.hidden;
-    message.textContent = lastDetail.unavailable ? 'League data unavailable.' : 'Waiting for league data.';
+    if (lastDetail.unavailable) {
+      message.textContent = 'League data unavailable.';
+    } else if (panel === 'live-compare' && rows.length < 2) {
+      message.textContent = 'At least two managers are needed to compare.';
+    } else {
+      message.textContent = 'Waiting for league data.';
+    }
   }
 });
 manager.addEventListener('change', () => { deck.scrollLeft = 0; draw(); });
@@ -117,7 +124,9 @@ function updateScrollBounds() {
 }
 
 function updateViewportState() {
-  progress.style.transform = 'scaleX(' + (maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0) + ')';
+  if (progress) {
+    progress.style.transform = 'scaleX(' + (maxScroll > 0 ? Math.max(0, Math.min(1, window.scrollY / maxScroll)) : 0) + ')';
+  }
   updateActiveChapter();
   queued = false;
 }
