@@ -62,7 +62,8 @@ describe('War Room resource contracts', () => {
     const body = await response.json();
     expect(response.status).toBe(200);
     expect(body).toMatchObject({ entry: 101, event: 2, metrics: {
-      gameweek: 50, season: 100, captain: { id: 33, name: 'Saka' }, picksKnown: true
+      gameweek: 50, season: 100, captain: { id: 33, name: 'Saka' }, picksKnown: true,
+      freeTransfers: 1, freeTransfersEvent: 3
     } });
     expect(globalThis.fetch.mock.calls.some(([url]) => String(url).includes('/entry/202/'))).toBe(false);
     await Promise.all(ctx.pending);
@@ -134,6 +135,77 @@ describe('War Room resource contracts', () => {
     expect(body.metrics.squad.find(p => p.id === 33).points).toBe(8);
     expect(body.metrics.squad.find(p => p.id === 33).rawPoints).toBe(4);
     expect(body.meta.freshness).toBe('degraded');
+  });
+
+  async function runFreeTransfers({ current, chips = [], events = bootstrapFixture.events }) {
+    store.clear();
+    const { onRequestGet } = await import('../../functions/api/war-room/manager/[entry].js');
+    const original = globalThis.fetch;
+    globalThis.fetch = vi.fn(async input => {
+      const url = String(input);
+      if (url.includes('/history/')) return jsonResponse({ current, past: [], chips });
+      if (url.includes('/bootstrap-static/')) return jsonResponse({ ...bootstrapFixture, events });
+      return original(input);
+    });
+    const body = await (await onRequestGet(context(
+      'https://example.test/api/war-room/manager/101?event=2', { entry: '101' }
+    ))).json();
+    globalThis.fetch = original;
+    return body.metrics;
+  }
+  const transferRow = (event, transfers = 0, cost = 0) => ({
+    event, points: 44, total_points: 100, event_transfers: transfers, event_transfers_cost: cost
+  });
+  const eventsThrough = last => Array.from({ length: last }, (_, index) => ({
+    id: index + 1, deadline_time: '2025-08-20T17:30:00Z', is_current: index + 1 === 2
+  }));
+
+  it('rolls unused free transfers over up to the bootstrap cap', async () => {
+    const metrics = await runFreeTransfers({
+      current: Array.from({ length: 5 }, (_, index) => transferRow(index + 1)),
+      events: eventsThrough(6)
+    });
+    expect(metrics.freeTransfers).toBe(5);
+    expect(metrics.freeTransfersEvent).toBe(6);
+  });
+
+  it('charges hits against free transfers and rolls the remainder', async () => {
+    const metrics = await runFreeTransfers({
+      current: [transferRow(1), transferRow(2, 2, 4), transferRow(3, 1)],
+      events: eventsThrough(4)
+    });
+    expect(metrics.freeTransfers).toBe(1);
+    expect(metrics.freeTransfersEvent).toBe(4);
+  });
+
+  it('retains saved free transfers through a wildcard or free hit gameweek', async () => {
+    const wildcard = await runFreeTransfers({
+      current: [transferRow(1), transferRow(2), transferRow(3)],
+      chips: [{ name: 'wildcard', event: 2 }],
+      events: eventsThrough(4)
+    });
+    expect(wildcard.freeTransfers).toBe(2);
+    const freeHit = await runFreeTransfers({
+      current: [transferRow(1), transferRow(2)],
+      chips: [{ name: 'freehit', event: 2 }],
+      events: eventsThrough(3)
+    });
+    expect(freeHit.freeTransfers).toBe(1);
+  });
+
+  it('withholds free transfers when history transfer data is incomplete', async () => {
+    const missingCost = await runFreeTransfers({
+      current: [transferRow(1), { event: 2, points: 44, total_points: 88, event_transfers: 0 }],
+      events: eventsThrough(3)
+    });
+    expect(missingCost.freeTransfers).toBeNull();
+
+    const missingChips = await runFreeTransfers({
+      current: [transferRow(1), transferRow(2)],
+      chips: null,
+      events: eventsThrough(3)
+    });
+    expect(missingChips.freeTransfers).toBeNull();
   });
 
   it('rejects invalid entry and event IDs before any upstream request', async () => {

@@ -102,8 +102,13 @@ function flagsMarkup(team) {
   const toPlay = Number.isInteger(team.yetToPlay) && team.yetToPlay > 0
     ? `<span class="live-meta" aria-label="${team.yetToPlay} ${team.yetToPlay === 1 ? 'player' : 'players'} yet to play">${team.yetToPlay} to play</span>`
     : '';
-  if (!chipHtml && !captain && !vice && !toPlay) return '';
-  return `<div class="live-flags">${chipHtml}${captain}${vice}${toPlay}</div>`;
+  const freeTransferCount = Number.isInteger(team.freeTransfers) ? team.freeTransfers : null;
+  const freeTransferSuffix = Number.isInteger(team.freeTransfersEvent) ? ` for GW ${team.freeTransfersEvent}` : '';
+  const freeTransfers = freeTransferCount == null
+    ? ''
+    : `<span class="live-meta" title="Free transfers left${freeTransferSuffix}" aria-label="${freeTransferCount} free transfer${freeTransferCount === 1 ? '' : 's'} left${freeTransferSuffix}">${freeTransferCount} free transfer${freeTransferCount === 1 ? '' : 's'} left</span>`;
+  if (!chipHtml && !captain && !vice && !toPlay && !freeTransfers) return '';
+  return `<div class="live-flags">${chipHtml}${captain}${vice}${toPlay}${freeTransfers}</div>`;
 }
 
 export function renderLiveRow(team, squadExpanded = false) {
@@ -827,6 +832,8 @@ function metricFields(metrics, fallbackSeason, career = {}) {
     scoreSource: metrics.scoreSource ?? null,
     gameweekGross: metrics.gameweekGross ?? null,
     hitCost: metrics.hitCost ?? null,
+    freeTransfers: Number.isInteger(metrics.freeTransfers) ? metrics.freeTransfers : null,
+    freeTransfersEvent: Number.isInteger(metrics.freeTransfersEvent) ? metrics.freeTransfersEvent : null,
     chip: metrics.active_chip ?? metrics.chip ?? null,
     active_chip: metrics.active_chip ?? metrics.chip ?? null,
     captain: metrics.captain ?? null,

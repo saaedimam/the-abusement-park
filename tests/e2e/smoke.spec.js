@@ -24,6 +24,8 @@ function managerMetricsFor(entry) {
     gameweek: current.points ?? null,
     gameweekGross: entry === 101 ? (current.points ?? 0) + 4 : null,
     hitCost: entry === 101 ? 4 : 0,
+    freeTransfers: entry === 101 ? 2 : 1,
+    freeTransfersEvent: bootstrapFixture.events[2].id,
     chip: entry === 101 ? 'wildcard' : null,
     captain: squad.find(player => player.captain) || null,
     vice: squad.find(player => player.viceCaptain) ? { id: 11, name: 'Raya' } : null,
@@ -114,6 +116,8 @@ test('Matchday stands alone with deterministic live standings', async ({ page })
   await expect(page.locator('.crystal-wordmark .title')).toHaveText('The Abusement Park');
   await expect(page.locator('#live-widget-content .live-row')).toHaveCount(2);
   await expect(page.locator('#live-widget-content')).toContainText('Alpha FC');
+  await expect(page.locator('#live-widget-content')).toContainText('2 free transfers left');
+  await expect(page.locator('#live-widget-content')).toContainText('1 free transfer left');
   await expect(page.locator('#archive-view, #lightbox')).toHaveCount(0);
   const canonical = 'https://the-abusement-park.pages.dev/';
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);

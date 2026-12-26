@@ -92,7 +92,16 @@ function normalizeHistory(history) {
       return [];
     }
     if (row.total_points != null && !Number.isFinite(row.total_points)) degraded = true;
-    return [{ event: row.event, points: row.points, total_points: Number.isFinite(row.total_points) ? row.total_points : null }];
+    const transfers = Number.isInteger(row.event_transfers) && row.event_transfers >= 0 ? row.event_transfers : null;
+    if (row.event_transfers != null && transfers == null) degraded = true;
+    const transfersCost = Number.isInteger(row.event_transfers_cost) && row.event_transfers_cost >= 0
+      && row.event_transfers_cost % 4 === 0 ? row.event_transfers_cost : null;
+    if (row.event_transfers_cost != null && transfersCost == null) degraded = true;
+    return [{
+      event: row.event, points: row.points,
+      total_points: Number.isFinite(row.total_points) ? row.total_points : null,
+      event_transfers: transfers, event_transfers_cost: transfersCost,
+    }];
   });
   const past = history.past.flatMap(row => {
     if (!row?.season_name || typeof row.season_name !== 'string') { degraded = true; return []; }
@@ -100,7 +109,36 @@ function normalizeHistory(history) {
     if (!Number.isFinite(pct)) degraded = true;
     return [{ season_name: row.season_name, rank_percentage: Number.isFinite(pct) ? String(pct) : null }];
   });
-  return { current, past, degraded };
+  const chips = Array.isArray(history.chips)
+    ? history.chips.flatMap(chip => (
+      typeof chip?.name === 'string' && Number.isInteger(chip.event) && chip.event > 0
+        ? [{ name: chip.name, event: chip.event }]
+        : []
+    ))
+    : null;
+  return { current, past, chips, degraded };
+}
+function freeTransfersLeft(history, cap, hasNextEvent) {
+  const rows = history?.current;
+  if (!Array.isArray(rows) || !rows.length || !Array.isArray(history?.chips)) return null;
+  const chipEvents = new Set(history.chips
+    .filter(chip => (chip.name === 'wildcard' || chip.name === 'freehit') && Number.isInteger(chip.event))
+    .map(chip => chip.event));
+  // The first gameweek is free to change before the first deadline; free transfers start after it.
+  let available = 1;
+  for (let index = 1; index < rows.length; index++) {
+    const row = rows[index];
+    if (row.event !== rows[index - 1].event + 1) return null;
+    if (!Number.isInteger(row.event_transfers) || row.event_transfers < 0) return null;
+    if (!Number.isInteger(row.event_transfers_cost) || row.event_transfers_cost < 0
+      || row.event_transfers_cost % 4 !== 0) return null;
+    if (chipEvents.has(row.event)) continue;
+    const paid = row.event_transfers_cost / 4;
+    const used = Math.max(0, row.event_transfers - paid);
+    available = Math.max(0, available - used);
+    if (index < rows.length - 1 || hasNextEvent) available = Math.min(cap, available + 1);
+  }
+  return available;
 }
 function normalizePicks(picks) {
   if (!Array.isArray(picks?.picks)) return null;
@@ -183,6 +221,13 @@ export async function managerMetrics({ entry, event, env, cache, state, eventDat
   }) : [];
   if (squad.some(player => player.points == null) && !failed.includes('event')) failed.push('event');
   const latest = history?.current.at(-1);
+  const freeTransfersEvent = latest && Array.isArray(bootstrap?.events)
+    && bootstrap.events.some(item => item.id === latest.event + 1)
+    ? latest.event + 1 : null;
+  const freeTransferCap = Number.isInteger(bootstrap?.game_settings?.max_extra_free_transfers)
+    ? 1 + bootstrap.game_settings.max_extra_free_transfers : null;
+  const freeTransfers = freeTransferCap != null
+    ? freeTransfersLeft(history, freeTransferCap, freeTransfersEvent != null) : null;
   const hit = picks?.entry_history?.event === event && Number.isFinite(picks.entry_history.event_transfers_cost)
     ? picks.entry_history.event_transfers_cost : null;
   const official = picks?.entry_history?.event === event && Number.isFinite(picks.entry_history.points)
@@ -199,6 +244,7 @@ export async function managerMetrics({ entry, event, env, cache, state, eventDat
     month, event: latest?.event ?? null, gameweek: net,
     gameweekGross: projected != null && hit != null ? projected + hit : hit != null && gross != null ? gross : null,
     hitCost: hit, chip: picks?.active_chip ?? null,
+    freeTransfers, freeTransfersEvent,
     captain: squad.find(p => p.captain) ? { id: squad.find(p => p.captain).id, name: squad.find(p => p.captain).name } : null,
     vice: squad.find(p => p.viceCaptain) ? { id: squad.find(p => p.viceCaptain).id, name: squad.find(p => p.viceCaptain).name } : null,
     yetToPlay: picks && eventData && squad.every(p => p.points != null) ? squad.filter(p => p.toPlay).length : null,

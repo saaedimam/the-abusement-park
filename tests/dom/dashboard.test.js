@@ -45,6 +45,37 @@ describe('live standings DOM behavior', () => {
     expect(container.querySelector('[data-live-toggle]').getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('shows how many free transfers each manager has left', () => {
+    const { app } = setupDom();
+    const container = document.createElement('div');
+    container.innerHTML = app.renderLiveRow({
+      entry: 101, playerName: 'Alex', teamName: 'Alpha FC', rank: 1, lastRank: 1,
+      month: 50, gameweek: 50, season: 100, freeTransfers: 2, freeTransfersEvent: 17, squad: []
+    });
+    const flag = container.querySelector('.live-flags .live-meta');
+    expect(flag.textContent).toBe('2 free transfers left');
+    expect(flag.getAttribute('title')).toBe('Free transfers left for GW 17');
+    expect(flag.getAttribute('aria-label')).toBe('2 free transfers left for GW 17');
+
+    container.innerHTML = app.renderLiveRow({
+      entry: 102, playerName: 'Blair', teamName: 'Beta FC', rank: 2, lastRank: 2,
+      month: 50, gameweek: 50, season: 90, freeTransfers: 1, freeTransfersEvent: 17, squad: []
+    });
+    expect(container.querySelector('.live-flags .live-meta').textContent).toBe('1 free transfer left');
+
+    container.innerHTML = app.renderLiveRow({
+      entry: 103, playerName: 'Casey', teamName: 'Gamma FC', rank: 3, lastRank: 3,
+      month: 50, gameweek: 50, season: 80, freeTransfers: 0, freeTransfersEvent: 17, squad: []
+    });
+    expect(container.querySelector('.live-flags .live-meta').textContent).toBe('0 free transfers left');
+
+    container.innerHTML = app.renderLiveRow({
+      entry: 104, playerName: 'Dana', teamName: 'Delta FC', rank: 4, lastRank: 4,
+      month: 50, gameweek: 50, season: 70, freeTransfers: null, squad: []
+    });
+    expect(container.querySelector('.live-flags')).toBeNull();
+  });
+
   it('keeps seventh place in the full standings without pinning or adding a Your team badge', () => {
     const { app } = setupDom();
     const container = document.querySelector('#live-widget-content');

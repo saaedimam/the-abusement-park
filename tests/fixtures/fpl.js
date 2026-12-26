@@ -18,24 +18,28 @@ export const emptyStandingsFixture = {
 export const managerHistories = {
   101: {
     current: [
-      { event: 1, points: 50, total_points: 50 },
-      { event: 2, points: 50, total_points: 100 }
+      { event: 1, points: 50, total_points: 50, event_transfers: 0, event_transfers_cost: 0 },
+      { event: 2, points: 50, total_points: 100, event_transfers: 2, event_transfers_cost: 4 }
     ],
     past: [
       { season_name: '2023/24', rank_percentage: '12.5' },
       { season_name: '2024/25', rank_percentage: '5.0' }
-    ]
+    ],
+    chips: []
   },
   202: {
-    current: [{ event: 2, points: 45, total_points: 90 }],
-    past: [{ season_name: '2024/25', rank_percentage: '25.0' }]
+    current: [{ event: 2, points: 45, total_points: 90, event_transfers: 1, event_transfers_cost: 0 }],
+    past: [{ season_name: '2024/25', rank_percentage: '25.0' }],
+    chips: []
   }
 };
 
 export const bootstrapFixture = {
+  game_settings: { max_extra_free_transfers: 4 },
   events: [
     { id: 1, name: 'Gameweek 1', deadline_time: '2025-08-15T17:30:00Z', finished: true },
-    { id: 2, name: 'Gameweek 2', deadline_time: '2025-08-22T17:30:00Z', is_current: true, is_next: true }
+    { id: 2, name: 'Gameweek 2', deadline_time: '2025-08-22T17:30:00Z', is_current: true, is_next: true },
+    { id: 3, name: 'Gameweek 3', deadline_time: '2025-08-29T17:30:00Z', finished: false }
   ],
   elements: [
     { id: 11, web_name: 'Raya', element_type: 1, team: 1 },
