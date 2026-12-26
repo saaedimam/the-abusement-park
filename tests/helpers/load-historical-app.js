@@ -3,7 +3,7 @@ import vm from 'node:vm';
 
 function loadModuleSource(relativePath) {
   return readFileSync(new URL(`../../public/scripts/${relativePath}`, import.meta.url), 'utf8')
-    .replace(/^(?:import .*?;\n)+\n/, '')
+    .replace(/^(?:import[\s\S]*?;\n)+\n/, '')
     .replaceAll('export let ', 'let ')
     .replaceAll('export const ', 'const ')
     .replaceAll('export async function ', 'async function ')

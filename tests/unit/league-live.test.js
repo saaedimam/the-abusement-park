@@ -92,7 +92,7 @@ describe('head-to-head manager comparison', () => {
   it('pairs shared picks by ID, reconciles hits and chips, separates raw bench scores, and reverses on swap', () => {
     const alex = {
       entry: 1, playerName: 'Alex', rank: 1, season: 1500, month: 180, event: 20,
-      gameweekGross: 34, hitCost: 4, gameweek: 30, scoreSource: 'official', chip: '3xc', picksKnown: true,
+      yetToPlay: 2, gameweekGross: 34, hitCost: 4, gameweek: 30, scoreSource: 'official', chip: '3xc', picksKnown: true,
       captain: { id: 10, name: 'Saka' }, vice: { id: 11, name: 'Salah' },
       squad: [
         { id: 10, name: 'Saka', team: 'ARS', position: 3, slot: 7, points: 24, rawPoints: 8, multiplier: 3, captain: true, toPlay: false },
@@ -103,7 +103,7 @@ describe('head-to-head manager comparison', () => {
     };
     const blair = {
       entry: 2, playerName: 'Blair', rank: 2, season: 1480, month: 180, event: 20,
-      gameweekGross: 23, hitCost: 0, gameweek: 23, scoreSource: 'official', chip: 'bboost', picksKnown: true,
+      yetToPlay: 1, gameweekGross: 23, hitCost: 0, gameweek: 23, scoreSource: 'official', chip: 'bboost', picksKnown: true,
       captain: { id: 11, name: 'Salah' }, vice: { id: 10, name: 'Saka' },
       squad: [
         { id: 10, name: 'Saka', team: 'ARS', position: 3, slot: 7, points: 8, rawPoints: 8, multiplier: 1, viceCaptain: true, toPlay: false },
@@ -143,6 +143,24 @@ describe('head-to-head manager comparison', () => {
     const rev = compareManagers(blair, alex, { currentEvent: 20 });
     expect(rev.margins.gameweek).toMatchObject({ leader: 'right', margin: 7, diff: -7 });
     expect(rev.reconciliation.explainedNetDiff).toBe(-7);
+  });
+
+  it('keeps remaining-player exposure unavailable when yetToPlay is unknown', () => {
+    const left = {
+      entry: 1, playerName: 'Alex', event: 20, yetToPlay: null, picksKnown: true,
+      squad: [
+        { id: 10, name: 'Saka', position: 3, slot: 7, points: null, rawPoints: null, multiplier: 1, toPlay: false },
+        { id: 11, name: 'Salah', position: 3, slot: 8, points: 6, rawPoints: 6, multiplier: 1, toPlay: true },
+      ],
+    };
+    const right = {
+      entry: 2, playerName: 'Blair', event: 20, yetToPlay: 0, picksKnown: true,
+      squad: [{ id: 11, name: 'Salah', position: 3, slot: 8, points: 6, rawPoints: 6, multiplier: 1, toPlay: false }],
+    };
+
+    const cmp = compareManagers(left, right, { currentEvent: 20 });
+    expect(cmp.exposure.left).toMatchObject({ toPlayTotal: null, toPlayExclusive: null, toPlayShared: null });
+    expect(cmp.exposure.right).toMatchObject({ toPlayTotal: 0, toPlayExclusive: 0, toPlayShared: 0 });
   });
 
   it('withholds squad classifications on missing squads or gameweek mismatch and flags projected subs', () => {

@@ -52,9 +52,9 @@ test('Matchday links preserve the document and responsive masthead behavior', as
   await page.goto('/');
   await page.evaluate(() => { document.body.dataset.navigationProbe = 'present'; });
   await page.getByRole('link', { name: 'Compare managers', exact: true }).first().click();
-  await expect(page).toHaveURL(/\/#live-compare$/);
+  await expect(page).toHaveURL(/\/#motion-rivalry$/);
   await expect(page.locator('body')).toHaveAttribute('data-navigation-probe', 'present');
-  await expect(page.locator('#live-compare')).toBeVisible();
+  await expect(page.locator('#motion-rivalry')).toBeVisible();
   const header = page.locator('.crystal-header');
   const desktop = page.viewportSize().width >= 768;
   await expect(header).toHaveCSS('position', desktop ? 'fixed' : 'relative');

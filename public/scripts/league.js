@@ -314,10 +314,13 @@ function buildExposure(leftSummary, rightSummary, leftPlayers, rightPlayers, sha
         captainExposure: null,
       };
     }
+    const toPlayKnown = summary.yetToPlay != null;
     const toPlayPlayers = players.filter(player => player.toPlay);
-    const toPlayShared = toPlayPlayers.filter(player => sharedIds.has(player.id)).length;
-    const toPlayExclusive = toPlayPlayers.length - toPlayShared;
-    const toPlayTotal = summary.yetToPlay != null && toPlayPlayers.length === 0 ? summary.yetToPlay : toPlayPlayers.length;
+    const toPlayShared = toPlayKnown ? toPlayPlayers.filter(player => sharedIds.has(player.id)).length : null;
+    const toPlayExclusive = toPlayKnown ? toPlayPlayers.length - toPlayShared : null;
+    const toPlayTotal = toPlayKnown
+      ? (toPlayPlayers.length === 0 ? summary.yetToPlay : toPlayPlayers.length)
+      : null;
     const capId = effectiveCaptainId(players);
     const capPlayer = players.find(player => player.id === capId) || null;
     const rivalCapId = effectiveCaptainId(rivalPlayers);

@@ -558,7 +558,7 @@ function renderReconciliationTable(cmp) {
   }
   return `<section class="live-compare-block" aria-label="Gameweek gap breakdown">
     <h4 class="live-panel-label">GW gap breakdown</h4>
-    <div class="live-compare-table-wrap">
+    <div class="live-compare-table-wrap" role="region" aria-label="Gameweek gap breakdown table" tabindex="0">
       <table class="live-compare-table">
         <thead>
           <tr>
@@ -610,7 +610,7 @@ export function renderComparison(left, right, currentEvent = null) {
         <span class="live-compare-source">${escapeHtml(gwLabel)} net · ${escapeHtml(formatScoreSource(cmp.right.scoreSource))}</span>
       </div>
     </div>
-    <div class="live-compare-table-wrap">
+    <div class="live-compare-table-wrap" role="region" aria-label="Head-to-head comparison table" tabindex="0">
       <table class="live-compare-table">
         <thead>
           <tr>
