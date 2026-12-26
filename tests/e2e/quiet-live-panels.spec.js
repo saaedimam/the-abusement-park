@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('Quiet Luxury league picks and compare remain functional and responsive', async ({ page }, testInfo) => {
   const width = testInfo.project.use.viewport.width;
-  test.skip(![390, 1440].includes(width), 'Review widths are 390 and 1440');
+  test.skip(![320, 390, 768, 1440].includes(width), 'Review widths are 320, 390, 768 and 1440');
   await page.goto('/');
   await expect(page.locator('#live-ownership .live-panel')).toBeVisible();
   await expect(page.locator('#live-compare .live-panel')).toBeVisible();
@@ -36,6 +36,7 @@ test('Quiet Luxury league picks and compare remain functional and responsive', a
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();
   expect(violations.violations).toEqual([]);
+  await page.addStyleTag({ content: '.crystal-header, .crystal-bottom-nav { visibility: hidden !important; }' });
   await page.locator('#live-ownership .live-panel').screenshot({ path: 'test-results/quiet-picks-' + width + '.png' });
   await page.locator('#live-compare .live-panel').screenshot({ path: 'test-results/quiet-compare-' + width + '.png' });
 });
