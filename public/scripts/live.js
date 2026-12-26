@@ -405,25 +405,6 @@ function renderOwnership(managers) {
   </section>`;
 }
 
-export function squadList(manager) {
-  const squad = manager.squad || [];
-  // Bench Boost scores slots 12–15, matching leagueOwnership. Only a projected-out player is benched.
-  const benchBoost = manager.chip === 'bboost';
-  const starting = squad.filter(player => {
-    if (player.projectedOut) return false;
-    if (player.projectedIn) return true;
-    if (benchBoost) return player.multiplier !== 0;
-    return player.multiplier !== 0 && player.slot <= 11;
-  });
-  const bench = squad.filter(player => !starting.includes(player));
-  const item = player => `<li><span class="live-pick-name">${escapeHtml(player.name)}</span> <span>${player.captain ? 'C ' : ''}${player.viceCaptain ? 'V ' : ''}${liveScore(player.points)}</span></li>`;
-  return `<article class="live-compare-side">
-    <h4 class="live-compare-name">${escapeHtml(manager.playerName)}</h4>
-    ${squad.length ? `<h5 class="live-compare-kicker">Playing</h5><ul class="live-pick-list">${starting.map(item).join('')}</ul>
-      ${bench.length ? `<h5 class="live-compare-kicker">Bench</h5><ul class="live-pick-list">${bench.map(item).join('')}</ul>` : ''}` : '<p class="empty-note">Squad unavailable.</p>'}
-  </article>`;
-}
-
 function formatSigned(value) {
   if (value == null || !Number.isFinite(value)) return '—';
   if (value > 0) return `+${escapeHtml(value)}`;
@@ -653,13 +634,11 @@ export function renderComparison(left, right, currentEvent = null) {
       </details>`
     : `<details class="live-pick-details live-rivalry" aria-label="Archive rivalry"><summary>Archive rivalry</summary><p class="live-panel-note">${escapeHtml(rivalry.note)}</p></details>`;
 
-  const squadDetails = `<details class="live-pick-details"><summary>Full squad detail</summary><div class="live-compare-squads">${squadList(left)}${squadList(right)}</div></details>`;
-
   if (!cmp.canCompareSquads) {
     const reason = cmp.eventMismatch
       ? 'Squad comparison withheld because the selected managers are on different gameweeks.'
       : 'Partial comparison. Exclusive and shared picks are withheld until both squads are available.';
-    return `${scoreboard}${coverage}${notice}<p class="live-gap" role="status">${escapeHtml(reason)}</p>${squadDetails}${rivalryHtml}`;
+    return `${scoreboard}${coverage}${notice}<p class="live-gap" role="status">${escapeHtml(reason)}</p>${rivalryHtml}`;
   }
 
   const unequalHtml = cmp.shared.unequal.length
@@ -705,7 +684,6 @@ export function renderComparison(left, right, currentEvent = null) {
       ${equalHtml}
     </section>
     ${renderReconciliationTable(cmp)}
-    ${squadDetails}
     ${rivalryHtml}`;
 }
 

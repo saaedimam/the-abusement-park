@@ -86,9 +86,11 @@ function projectSubs(squad, finished) {
 function normalizeHistory(history) {
   if (!Array.isArray(history?.current) || !Array.isArray(history?.past)) return null;
   let degraded = false;
+  let currentIncomplete = false;
   const current = history.current.flatMap(row => {
     if (!Number.isInteger(row?.event) || row.event <= 0 || !Number.isFinite(row?.points)) {
       degraded = true;
+      currentIncomplete = true;
       return [];
     }
     if (row.total_points != null && !Number.isFinite(row.total_points)) degraded = true;
@@ -109,29 +111,44 @@ function normalizeHistory(history) {
     if (!Number.isFinite(pct)) degraded = true;
     return [{ season_name: row.season_name, rank_percentage: Number.isFinite(pct) ? String(pct) : null }];
   });
-  const chips = Array.isArray(history.chips)
-    ? history.chips.flatMap(chip => (
-      typeof chip?.name === 'string' && Number.isInteger(chip.event) && chip.event > 0
-        ? [{ name: chip.name, event: chip.event }]
-        : []
-    ))
-    : null;
-  return { current, past, chips, degraded };
+  let chipsIncomplete = false;
+  let chips = null;
+  if (Array.isArray(history.chips)) {
+    chips = history.chips.flatMap(chip => {
+      if (typeof chip?.name === 'string' && Number.isInteger(chip.event) && chip.event > 0) {
+        return [{ name: chip.name, event: chip.event }];
+      }
+      degraded = true;
+      chipsIncomplete = true;
+      return [];
+    });
+  } else if (history.chips != null) {
+    degraded = true;
+    chipsIncomplete = true;
+  }
+  return { current, past, chips, degraded, currentIncomplete, chipsIncomplete };
 }
 function freeTransfersLeft(history, cap, hasNextEvent) {
   const rows = history?.current;
-  if (!Array.isArray(rows) || !rows.length || !Array.isArray(history?.chips)) return null;
-  const chipEvents = new Set(history.chips
-    .filter(chip => (chip.name === 'wildcard' || chip.name === 'freehit') && Number.isInteger(chip.event))
-    .map(chip => chip.event));
-  // The first gameweek is free to change before the first deadline; free transfers start after it.
-  let available = 1;
-  for (let index = 1; index < rows.length; index++) {
+  if (!Array.isArray(rows) || !rows.length || !Array.isArray(history?.chips)
+    || history?.currentIncomplete || history?.chipsIncomplete) return null;
+  const firstEvent = rows[0]?.event;
+  // A complete recent history starts at gameweek 1 or 2; free transfers start after gameweek 1.
+  if (firstEvent !== 1 && firstEvent !== 2) return null;
+  for (let index = 0; index < rows.length; index++) {
     const row = rows[index];
-    if (row.event !== rows[index - 1].event + 1) return null;
+    if (index > 0 && row.event !== rows[index - 1].event + 1) return null;
     if (!Number.isInteger(row.event_transfers) || row.event_transfers < 0) return null;
     if (!Number.isInteger(row.event_transfers_cost) || row.event_transfers_cost < 0
       || row.event_transfers_cost % 4 !== 0) return null;
+  }
+  const chipEvents = new Set(history.chips
+    .filter(chip => (chip.name === 'wildcard' || chip.name === 'freehit') && Number.isInteger(chip.event))
+    .map(chip => chip.event));
+  let available = 1;
+  const start = firstEvent === 1 ? 1 : 0;
+  for (let index = start; index < rows.length; index++) {
+    const row = rows[index];
     if (chipEvents.has(row.event)) continue;
     const paid = row.event_transfers_cost / 4;
     const used = Math.max(0, row.event_transfers - paid);
@@ -221,13 +238,14 @@ export async function managerMetrics({ entry, event, env, cache, state, eventDat
   }) : [];
   if (squad.some(player => player.points == null) && !failed.includes('event')) failed.push('event');
   const latest = history?.current.at(-1);
-  const freeTransfersEvent = latest && Array.isArray(bootstrap?.events)
+  const nextFreeTransfersEvent = latest && !history?.currentIncomplete && Array.isArray(bootstrap?.events)
     && bootstrap.events.some(item => item.id === latest.event + 1)
     ? latest.event + 1 : null;
   const freeTransferCap = Number.isInteger(bootstrap?.game_settings?.max_extra_free_transfers)
     ? 1 + bootstrap.game_settings.max_extra_free_transfers : null;
   const freeTransfers = freeTransferCap != null
-    ? freeTransfersLeft(history, freeTransferCap, freeTransfersEvent != null) : null;
+    ? freeTransfersLeft(history, freeTransferCap, nextFreeTransfersEvent != null) : null;
+  const freeTransfersEvent = freeTransfers == null ? null : nextFreeTransfersEvent;
   const hit = picks?.entry_history?.event === event && Number.isFinite(picks.entry_history.event_transfers_cost)
     ? picks.entry_history.event_transfers_cost : null;
   const official = picks?.entry_history?.event === event && Number.isFinite(picks.entry_history.points)

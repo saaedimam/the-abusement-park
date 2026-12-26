@@ -1185,8 +1185,7 @@ body.motion-v3 .motion-insights #live-ownership {
 }
 
 .live-differential-grid,
-.live-compare-picks,
-.live-compare-squads {
+.live-compare-picks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
@@ -1222,18 +1221,6 @@ body.motion-v3 .motion-insights #live-ownership {
   background: var(--surface-archive);
   border: 1px solid var(--border-control-light);
   border-radius: var(--radius-sm);
-}
-
-.live-compare-side {
-  padding: 12px;
-  background: var(--surface-archive);
-  border: 1px solid var(--border-subtle-light);
-  border-radius: var(--radius-sm);
-}
-
-.live-compare-name {
-  color: var(--text-primary-light);
-  font-size: 13px;
 }
 
 #live-compare .live-compare-picks {
@@ -1878,8 +1865,7 @@ body.motion-v3 .crystal-bottom-nav a[aria-current] {
   .live-score { align-items: flex-start; font-size: 13px; }
   .live-actions { grid-column: 2; flex-direction: row; align-items: center; flex-wrap: wrap; }
   .live-differential-grid,
-  .live-compare-picks,
-  .live-compare-squads { grid-template-columns: 1fr; }
+  .live-compare-picks { grid-template-columns: 1fr; }
   #live-compare .live-compare-picks { grid-template-columns: 1fr; }
   #live-compare .live-compare-swap { justify-self: start; }
   #live-compare .live-compare-exposure-grid { grid-template-columns: 1fr; }

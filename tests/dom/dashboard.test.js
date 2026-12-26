@@ -494,26 +494,6 @@ describe('live standings DOM behavior', () => {
     expect(container.querySelectorAll('.live-player-benched')).toHaveLength(0);
   });
 
-  it('lists Bench Boost players as playing and keeps a projected-out player on the bench', () => {
-    const { app } = setupDom();
-    const container = document.createElement('div');
-    container.innerHTML = app.squadList({
-      playerName: 'Booster',
-      chip: 'bboost',
-      squad: [
-        { id: 1, name: 'Starter', slot: 1, multiplier: 1, points: 4 },
-        { id: 2, name: 'Bench Scorer', slot: 12, multiplier: 1, points: 3 },
-        { id: 3, name: 'Projected Out', slot: 2, multiplier: 1, points: 0, projectedOut: true }
-      ]
-    });
-    const playing = container.querySelectorAll('h5');
-    expect(playing[0].textContent).toBe('Playing');
-    expect(playing[0].nextElementSibling.textContent).toContain('Starter');
-    expect(playing[0].nextElementSibling.textContent).toContain('Bench Scorer');
-    expect(playing[1].textContent).toBe('Bench');
-    expect(playing[1].nextElementSibling.textContent).toContain('Projected Out');
-    expect(playing[1].nextElementSibling.textContent).not.toContain('Bench Scorer');
-  });
   it('renders the characterized unavailable state after API failure', async () => {
     const { app } = setupDom(vi.fn().mockRejectedValue(new Error('offline')));
     await app.loadLiveStandings();

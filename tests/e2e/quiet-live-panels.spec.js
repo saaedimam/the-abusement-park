@@ -23,7 +23,7 @@ test('Quiet Luxury league picks and compare remain functional and responsive', a
   await managerB.selectOption({ index: 1 });
   await expect(page.locator('#live-compare-result')).toContainText('Squad coverage');
   await expect(page.locator('#live-compare-result')).toContainText('GW gap breakdown');
-  await expect(page.locator('#live-compare-result summary', { hasText: 'Full squad detail' })).toBeVisible();
+  await expect(page.locator('#live-compare-result summary', { hasText: 'Full squad detail' })).toHaveCount(0);
   await expect(page.locator('#live-compare-result summary', { hasText: 'Archive rivalry' })).toBeVisible();
   await expect(page.locator('#compare-swap')).toBeVisible();
   await page.locator('#compare-swap').click();

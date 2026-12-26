@@ -193,12 +193,22 @@ describe('War Room resource contracts', () => {
     expect(freeHit.freeTransfers).toBe(1);
   });
 
+  it('supports a complete history starting at gameweek 2', async () => {
+    const metrics = await runFreeTransfers({
+      current: [transferRow(2)],
+      events: eventsThrough(3)
+    });
+    expect(metrics.freeTransfers).toBe(2);
+    expect(metrics.freeTransfersEvent).toBe(3);
+  });
+
   it('withholds free transfers when history transfer data is incomplete', async () => {
     const missingCost = await runFreeTransfers({
       current: [transferRow(1), { event: 2, points: 44, total_points: 88, event_transfers: 0 }],
       events: eventsThrough(3)
     });
     expect(missingCost.freeTransfers).toBeNull();
+    expect(missingCost.freeTransfersEvent).toBeNull();
 
     const missingChips = await runFreeTransfers({
       current: [transferRow(1), transferRow(2)],
@@ -206,6 +216,29 @@ describe('War Room resource contracts', () => {
       events: eventsThrough(3)
     });
     expect(missingChips.freeTransfers).toBeNull();
+    expect(missingChips.freeTransfersEvent).toBeNull();
+
+    const partialHistory = await runFreeTransfers({
+      current: [transferRow(3), transferRow(4)],
+      events: eventsThrough(5)
+    });
+    expect(partialHistory.freeTransfers).toBeNull();
+    expect(partialHistory.freeTransfersEvent).toBeNull();
+
+    const malformedLatest = await runFreeTransfers({
+      current: [transferRow(1), transferRow(2), { event: 3, points: 'invalid', event_transfers: 0, event_transfers_cost: 0 }],
+      events: eventsThrough(4)
+    });
+    expect(malformedLatest.freeTransfers).toBeNull();
+    expect(malformedLatest.freeTransfersEvent).toBeNull();
+
+    const malformedChips = await runFreeTransfers({
+      current: [transferRow(1), transferRow(2)],
+      chips: [{ name: 'wildcard', event: 2 }, { name: 'wildcard', event: 0 }],
+      events: eventsThrough(3)
+    });
+    expect(malformedChips.freeTransfers).toBeNull();
+    expect(malformedChips.freeTransfersEvent).toBeNull();
   });
 
   it('rejects invalid entry and event IDs before any upstream request', async () => {
