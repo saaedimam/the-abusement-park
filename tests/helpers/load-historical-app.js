@@ -1,9 +1,18 @@
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+function stripLeadingImports(source) {
+  let rest = source;
+  while (rest.startsWith('import ')) {
+    const end = rest.indexOf(';\n');
+    if (end === -1) break;
+    rest = rest.slice(end + 2);
+  }
+  return rest.startsWith('\n') ? rest.slice(1) : rest;
+}
+
 function loadModuleSource(relativePath) {
-  return readFileSync(new URL(`../../public/scripts/${relativePath}`, import.meta.url), 'utf8')
-    .replace(/^(?:import[\s\S]*?;\n)+\n/, '')
+  return stripLeadingImports(readFileSync(new URL(`../../public/scripts/${relativePath}`, import.meta.url), 'utf8'))
     .replaceAll('export let ', 'let ')
     .replaceAll('export const ', 'const ')
     .replaceAll('export async function ', 'async function ')
